@@ -1,7 +1,7 @@
 #!/bin/bash
 # Submits the scripts of the repository as PBS jobs on Athene, one job per script.
 #
-#   conda activate r_env
+#   conda activate dispersionTest
 #   bash hpc/submit.sh pilot                  # 1) test job: setup, memory and speed
 #   bash hpc/submit.sh all                    # 2) all simulations, then all results
 #
@@ -21,10 +21,10 @@ cd "$(dirname "$0")/.." || exit 1      # root of the repository
 
 if [ $# -eq 0 ]; then sed -n '2,10p' hpc/submit.sh; exit 1; fi
 if [ -z "$DRYRUN" ] && [ ! -x "$CONDA_PREFIX/bin/Rscript" ]; then
-  echo "Rscript not found in the conda environment. First: conda activate r_env"; exit 1
+  echo "Rscript not found in the conda environment. First: conda activate dispersionTest"; exit 1
 fi
 if [ -z "$DRYRUN" ] && [ "$CONDA_DEFAULT_ENV" = base ]; then   # (base) is active after login
-  echo "The active environment is (base). First: conda activate r_env"; exit 1
+  echo "The active environment is (base). First: conda activate dispersionTest"; exit 1
 fi
 
 for name in "$@"; do

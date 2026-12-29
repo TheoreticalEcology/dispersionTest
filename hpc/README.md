@@ -35,17 +35,20 @@ cd dispersionTest
 git checkout restructure-hpc
 ```
 
-Install the packages in the conda environment `r_env`. The results `6`, `7` and `8` (`.Rmd`) also need pandoc:
+Create a conda environment with the R and package versions used in this repository. A new environment does not change others you use, e.g. `r_env`. The results `6`, `7` and `8` (`.Rmd`) also need pandoc:
 
 ```bash
-conda activate r_env     # after login, (base) is active
-conda install -c conda-forge pandoc
-R
+conda create -n dispersionTest --override-channels -c conda-forge r-base=4.6.2 r-lme4=2.1_0 r-matrix=1.7_6 r-mass r-tidyverse=2.0.0 r-here r-ggbeeswarm r-cowplot r-patchwork=1.3.2 r-rmarkdown r-rmdformats pandoc r-remotes r-lmtest r-ape r-qgam r-sfsmisc r-r6 r-rcpp r-rcppeigen r-bh r-rcppparallel make sysroot_linux-64=2.17
+conda activate dispersionTest     # after login, (base) is active
 ```
+
+`sysroot_linux-64=2.17` is needed because Athene has an old system library (glibc 2.24): packages compiled for a newer one may not load.
+
+DHARMa (the commit used here) and glmmrBase are not in conda-forge. In R:
+
 ```r
-install.packages(c("remotes", "lme4", "tidyverse", "here", "glmmrBase", "ggbeeswarm",
-                   "cowplot", "patchwork", "rmarkdown", "rmdformats"))
-remotes::install_github("florianhartig/DHARMa/DHARMa", ref = "c25c5ad")
+remotes::install_github("florianhartig/DHARMa/DHARMa", ref = "c25c5ad", upgrade = "never")
+remotes::install_version("glmmrBase", "1.4.3", upgrade = "never", repos = "https://cloud.r-project.org")
 ```
 
 Check the nodes of the queue, their cores, and what is free now:
@@ -64,7 +67,7 @@ All simulation jobs together ask for 347 cores and 258 GB, more than the queue h
 ## 2. Submit
 
 ```bash
-conda activate r_env
+conda activate dispersionTest
 bash hpc/submit.sh pilot           # wait for it and read hpc/logs/pilot.R.Rout
 ```
 
