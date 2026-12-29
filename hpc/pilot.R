@@ -6,7 +6,7 @@ library(here)
 source(here("hpc", "check_setup.R")) # stops if something is missing
 library(lme4)
 
-nRep <- 30 * ncores # 30 replicates per core, so that the job runs at least 15 minutes
+nRep <- 10 * ncores # 10 replicates per core: more than 15 minutes, less than 1 hour
 
 # highest memory use (MB) of an R process so far, on Linux
 peakMemory <- function() {
@@ -41,11 +41,15 @@ glmmSmall <- function() {
 }
 
 for (test in c("glmLarge", "glmmSmall")) {
+  cat("\n#####", test, "started", format(Sys.time()), "\n")
   out <- runBenchmarks(get(test), nRep = nRep, parallel = ncores, exportGlobal = T, seed = 1)
   sims <- out$simulations
   MB <- tapply(sims$MB, sims$worker, max)       # highest value of each worker
-  cat("\n#####", test, "\n")
-  cat("seconds per replicate (mean):", round(mean(sims$seconds), 1), "\n")
+  cat("seconds per replicate (mean, max):", round(mean(sims$seconds), 1),
+      round(max(sims$seconds), 1), "\n")
+  # share of the time in which the cores were working (Athene asks for 95 %)
+  cat("CPU use:", round(sum(sims$seconds) /
+                          (ncores * as.numeric(out$time, units = "secs")), 2), "\n")
   cat("MB per worker (mean, max):", round(mean(MB)), round(max(MB)), "\n")
   # + 15 % reserve
   cat(ifelse(test == "glmLarge", "MB_LARGE", "MB_SMALL"), "for hpc/submit.sh:",
