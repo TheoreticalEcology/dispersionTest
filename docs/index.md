@@ -1,7 +1,7 @@
 ---
 title: "Testing for under-/overdispersion in GLMs/GLMMs with `DHARMa`"
 author: "Melina de Souza Leite"
-date: "2026-09-25"
+date: "2026-12-29"
 output: 
   rmdformats::readthedown:
     highlight: kate
@@ -27,7 +27,7 @@ Loading used packages:
 
 
 ``` r
-library(DHARMa) #v0.5.0 dispersion test and other models' diagnostic 
+library(DHARMa) #v0.6.0 dispersion test and other models' diagnostic 
 library(lme4) # for GLMMs
 
 set.seed(2025) # for reproducible examples
@@ -79,7 +79,7 @@ res <- simulateResiduals(model, refit = F)
 testDispersion(res, type = "DHARMa")
 ```
 
-For **GLMMs** and `DHARMa`v0.5.0, the options for simulating results **conditionally on the random effects** is the default for most of supported models.
+For **GLMMs** and `DHARMa` >= v0.5.0, the options for simulating results **conditionally on the random effects** is the default for most of supported models.
 
 
 ``` r
@@ -162,11 +162,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via mean deviance residual fitted
-## 	vs. simulated-refitted
+## 	DHARMa nonparametric dispersion test via Pearson residuals fitted vs.
+## 	simulated-refitted
 ## 
 ## data:  res
-## dispersion = 1.0244, p-value = 0.816
+## dispersion = 1.0219, p-value = 0.8287
 ## alternative hypothesis: two.sided
 ```
 
@@ -214,11 +214,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via sd of residuals fitted vs.
-## 	simulated
+## 	DHARMa nonparametric dispersion test via variance of residuals fitted
+## 	vs. simulated
 ## 
-## data:  simulationOutput
-## dispersion = 0.97973, p-value = 0.928
+## data:  res
+## dispersion = 0.98133, p-value = 0.9482
 ## alternative hypothesis: two.sided
 ```
 
@@ -285,11 +285,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via mean deviance residual fitted
-## 	vs. simulated-refitted
+## 	DHARMa nonparametric dispersion test via Pearson residuals fitted vs.
+## 	simulated-refitted
 ## 
 ## data:  res
-## dispersion = 4.213, p-value < 2.2e-16
+## dispersion = 4.2113, p-value = 0.007968
 ## alternative hypothesis: two.sided
 ```
 
@@ -321,11 +321,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via sd of residuals fitted vs.
-## 	simulated
+## 	DHARMa nonparametric dispersion test via variance of residuals fitted
+## 	vs. simulated
 ## 
-## data:  simulationOutput
-## dispersion = 4.8204, p-value < 2.2e-16
+## data:  res
+## dispersion = 4.7974, p-value = 0.007968
 ## alternative hypothesis: two.sided
 ```
 
@@ -368,28 +368,28 @@ summary(poisModelMM)
 ## 
 ## Scaled residuals: 
 ##     Min      1Q  Median      3Q     Max 
-## -1.4786 -0.6734 -0.3481  0.4307  3.7842 
+## -1.4786 -0.6734 -0.3481  0.4307  3.7843 
 ## 
 ## Random effects:
 ##  Groups Name        Variance Std.Dev.
-##  group  (Intercept) 0.513    0.7162  
+##  group  (Intercept) 0.5131   0.7163  
 ## Number of obs: 200, groups:  group, 10
 ## 
 ## Fixed effects:
 ##              Estimate Std. Error z value Pr(>|z|)    
-## (Intercept)   -0.1380     0.2419  -0.571    0.568    
-## Environment1   0.9750     0.1194   8.166 3.17e-16 ***
+## (Intercept)   -0.1381     0.2423  -0.570    0.569    
+## Environment1   0.9750     0.1204   8.096 5.68e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
 ## Correlation of Fixed Effects:
 ##             (Intr)
-## Environmnt1 -0.112
+## Environmnt1 -0.113
 ```
 
 ### Testing dispersion
 
-Note that all dispersion statistics presented values below the expected value of 1 (around 0.88), while the simulation-based unconditional test presented the lowest dispersion statistics (0.65). 
+Note that all dispersion statistics presented values below the expected value of 1 (between 0.82 and 0.89), while the simulation-based unconditional test presented the lowest dispersion statistics (0.67). 
 
 The two-sided Chi-squared Pearson dispersion test was marginaly significant (p = 0.06), but towards underdispersion (the opposite expectation). When testing only for overdispersion with the same test, the p-value was non-significant.
 
@@ -398,14 +398,6 @@ The two-sided Chi-squared Pearson dispersion test was marginaly significant (p =
 
 ``` r
 res <- simulateResiduals(poisModelMM, refit = T) 
-```
-
-```
-## Warning in checkConv(attr(opt, "derivs"), opt$par, ctrl = control$checkConv, : Model failed to converge with max|grad| = 0.0206872 (tol = 0.002, component 1)
-##   See ?lme4::convergence and ?lme4::troubleshooting.
-```
-
-``` r
 testDispersion(res, type = "DHARMa")
 ```
 
@@ -413,11 +405,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via mean deviance residual fitted
-## 	vs. simulated-refitted
+## 	DHARMa nonparametric dispersion test via Pearson residuals fitted vs.
+## 	simulated-refitted
 ## 
 ## data:  res
-## dispersion = 0.88568, p-value = 0.264
+## dispersion = 0.89079, p-value = 0.2948
 ## alternative hypothesis: two.sided
 ```
 
@@ -429,7 +421,7 @@ testDispersion(poisModelMM, type = "PearsonChisq")
 ```
 
 ```
-## Note that the Chi2 test on Pearson residuals is biased for MIXED models towards underdispersion. Tests with alternative = two.sided or less are therefore not reliable. If you have random effects in your model, we recommend to test only with alternative = 'greater', i.e. test for overdispersion, or else use the DHARMa default tests which are unbiased. See help for details.
+## Note that the Chi2 test on Pearson residuals is biased for MIXED models towards underdispersion. Tests with alternative = two.sided or less are therefore not reliable. If you have random effects in your model, we recommend to test only with alternative = 'greater', i.e. test for overdispersion, or else use the DHARMa default tests. See help for details.
 ```
 
 ```
@@ -437,7 +429,7 @@ testDispersion(poisModelMM, type = "PearsonChisq")
 ## 	Parametric dispersion test via mean Pearson-chisq statistic
 ## 
 ## data:  poisModelMM
-## dispersion = 0.81883, df = 197, p-value = 0.05934
+## dispersion = 0.81884, df = 197, p-value = 0.05935
 ## alternative hypothesis: two.sided
 ```
 
@@ -453,7 +445,7 @@ testDispersion(poisModelMM, type = "PearsonChisq", alternative = "greater")
 ## 	Parametric dispersion test via mean Pearson-chisq statistic
 ## 
 ## data:  poisModelMM
-## dispersion = 0.81883, df = 197, p-value = 0.9703
+## dispersion = 0.81884, df = 197, p-value = 0.9703
 ## alternative hypothesis: greater
 ```
 
@@ -469,11 +461,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via sd of residuals fitted vs.
-## 	simulated
+## 	DHARMa nonparametric dispersion test via variance of residuals fitted
+## 	vs. simulated
 ## 
-## data:  simulationOutput
-## dispersion = 0.87512, p-value = 0.424
+## data:  res
+## dispersion = 0.84167, p-value = 0.2869
 ## alternative hypothesis: two.sided
 ```
 
@@ -489,11 +481,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via sd of residuals fitted vs.
-## 	simulated
+## 	DHARMa nonparametric dispersion test via variance of residuals fitted
+## 	vs. simulated
 ## 
-## data:  simulationOutput
-## dispersion = 0.64473, p-value = 0.712
+## data:  res
+## dispersion = 0.66908, p-value = 0.7331
 ## alternative hypothesis: two.sided
 ```
 
@@ -540,13 +532,13 @@ summary(poisModelMM)
 ## 
 ## Random effects:
 ##  Groups Name        Variance Std.Dev.
-##  group  (Intercept) 0.6571   0.8106  
+##  group  (Intercept) 0.6572   0.8107  
 ## Number of obs: 200, groups:  group, 10
 ## 
 ## Fixed effects:
 ##              Estimate Std. Error z value Pr(>|z|)    
-## (Intercept)    0.2855     0.2670   1.069    0.285    
-## Environment1   1.1803     0.1006  11.729   <2e-16 ***
+## (Intercept)    0.2855     0.2674   1.068    0.286    
+## Environment1   1.1803     0.1012  11.662   <2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
@@ -559,20 +551,12 @@ summary(poisModelMM)
 
 Notice that the nonparameric Pearson residuals test presented some warning messages of convergence failure in models refited by the bootstrapping procedure. Convergence and other model fitting problems may arrise when applying parametric bootstrapping in GLMMs, even with a simple GLMM as the one of the example (just one random intercept). Convergence problems tend to be increase for more complex models. 
 
-The dispersion statistics were similar across tests, except for the simulation-based unconditional test, which was also the only model to present a non-significant p-value (very low power).
+All tests except the simulation-based unconditional test detected the overdispersion. The conditional simulation-based test presented the highest dispersion statistic (3.56, compared with 2.35 to 2.52 for the Pearson-based tests), while the unconditional test had a non-significant p-value (very low power).
 
 1. **Parametric bootstrap Pearson dispersion test**: 
 
 ``` r
 res <- simulateResiduals(poisModelMM, refit = T) 
-```
-
-```
-## Warning in checkConv(attr(opt, "derivs"), opt$par, ctrl = control$checkConv, : Model failed to converge with max|grad| = 0.0201348 (tol = 0.002, component 1)
-##   See ?lme4::convergence and ?lme4::troubleshooting.
-```
-
-``` r
 testDispersion(res, type = "DHARMa")
 ```
 
@@ -580,11 +564,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via mean deviance residual fitted
-## 	vs. simulated-refitted
+## 	DHARMa nonparametric dispersion test via Pearson residuals fitted vs.
+## 	simulated-refitted
 ## 
 ## data:  res
-## dispersion = 2.5556, p-value < 2.2e-16
+## dispersion = 2.5227, p-value = 0.007968
 ## alternative hypothesis: two.sided
 ```
 
@@ -596,7 +580,7 @@ testDispersion(poisModelMM, type = "PearsonChisq")
 ```
 
 ```
-## Note that the Chi2 test on Pearson residuals is biased for MIXED models towards underdispersion. Tests with alternative = two.sided or less are therefore not reliable. If you have random effects in your model, we recommend to test only with alternative = 'greater', i.e. test for overdispersion, or else use the DHARMa default tests which are unbiased. See help for details.
+## Note that the Chi2 test on Pearson residuals is biased for MIXED models towards underdispersion. Tests with alternative = two.sided or less are therefore not reliable. If you have random effects in your model, we recommend to test only with alternative = 'greater', i.e. test for overdispersion, or else use the DHARMa default tests. See help for details.
 ```
 
 ```
@@ -635,11 +619,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via sd of residuals fitted vs.
-## 	simulated
+## 	DHARMa nonparametric dispersion test via variance of residuals fitted
+## 	vs. simulated
 ## 
-## data:  simulationOutput
-## dispersion = 2.661, p-value < 2.2e-16
+## data:  res
+## dispersion = 3.5565, p-value = 0.007968
 ## alternative hypothesis: two.sided
 ```
 
@@ -656,11 +640,11 @@ testDispersion(res, type = "DHARMa")
 
 ```
 ## 
-## 	DHARMa nonparametric dispersion test via sd of residuals fitted vs.
-## 	simulated
+## 	DHARMa nonparametric dispersion test via variance of residuals fitted
+## 	vs. simulated
 ## 
-## data:  simulationOutput
-## dispersion = 1.3285, p-value = 0.36
+## data:  res
+## dispersion = 1.3231, p-value = 0.4382
 ## alternative hypothesis: two.sided
 ```
 
@@ -674,9 +658,9 @@ sessionInfo()
 ```
 
 ```
-## R version 4.6.1 (2026-06-24)
+## R version 4.6.2 (2026-10-29)
 ## Platform: aarch64-apple-darwin23
-## Running under: macOS Tahoe 26.5.1
+## Running under: macOS Tahoe 26.7.3
 ## 
 ## Matrix products: default
 ## BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
@@ -692,17 +676,17 @@ sessionInfo()
 ## [1] stats     graphics  grDevices utils     datasets  methods   base     
 ## 
 ## other attached packages:
-## [1] lme4_2.0-6   Matrix_1.7-5 DHARMa_0.5.0
+## [1] lme4_2.1-0   Matrix_1.7-6 DHARMa_0.6.0
 ## 
 ## loaded via a namespace (and not attached):
-##  [1] nlme_3.1-169      cli_3.6.6         knitr_1.52        rlang_1.3.0      
-##  [5] xfun_0.61         reformulas_0.4.4  otel_0.2.0        minqa_1.2.8      
-##  [9] jsonlite_2.0.0    htmltools_0.5.9   sass_0.4.10       rmarkdown_2.32   
-## [13] grid_4.6.1        evaluate_1.0.5    jquerylib_0.1.4   MASS_7.3-65      
-## [17] rmdformats_1.0.4  fastmap_1.2.0     yaml_2.3.12       lifecycle_1.0.5  
-## [21] bookdown_0.48     compiler_4.6.1    Rcpp_1.1.2        rstudioapi_0.19.0
-## [25] lattice_0.22-9    digest_0.6.39     nloptr_2.2.1      R6_2.6.1         
-## [29] Rdpack_2.6.6      splines_4.6.1     rbibutils_2.4.1   bslib_0.12.0     
-## [33] tools_4.6.1       boot_1.3-32       cachem_1.1.0
+##  [1] nlme_3.1-171     cli_3.6.6        knitr_1.52       rlang_1.3.0     
+##  [5] xfun_0.62        reformulas_0.4.4 otel_0.3.0       minqa_1.2.8     
+##  [9] jsonlite_2.0.0   htmltools_0.5.9  sass_0.4.10      rmarkdown_2.32  
+## [13] grid_4.6.2       evaluate_1.0.5   jquerylib_0.1.4  MASS_7.3-66     
+## [17] rmdformats_1.0.4 fastmap_1.2.0    yaml_2.3.12      lifecycle_1.0.5 
+## [21] bookdown_0.48    compiler_4.6.2   Rcpp_1.1.2       lattice_0.23-1  
+## [25] digest_0.6.39    nloptr_2.2.1     R6_2.6.1         Rdpack_2.6.6    
+## [29] splines_4.6.2    rbibutils_2.4.1  bslib_0.12.0     tools_4.6.2     
+## [33] boot_1.3-32      cachem_1.1.0
 ```
 

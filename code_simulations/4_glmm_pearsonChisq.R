@@ -5,9 +5,9 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
-# reproducible parallel simulations: one seed for the whole script
-source(here("functions_others", "runBenchmarksSeeded.R"))
+# one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1008)
 library(lme4)
 
@@ -56,12 +56,12 @@ for(m in ngroups){
     return(unlist(out))
   }
   
-  out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
+  out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
                        nRep = nRep, parallel = T, exportGlobal = T)
   out.bin[[length(out.bin) + 1]] <- out
   names(out.bin)[length(out.bin)] <- m
   # saving sim results
-  save(out.bin, file=here("data","4_glmmBin_pearsonChisq.Rdata"))
+  save(out.bin, dharma.version, file=here("data","4_glmmBin_pearsonChisq.Rdata"))
 }
 
 
@@ -99,12 +99,12 @@ for(m in ngroups){
     return(unlist(out))
   }
   
-  out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
+  out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
                        nRep = nRep, parallel = T, exportGlobal = T)
   out.pois[[length(out.pois) + 1]] <- out
   names(out.pois)[length(out.pois)] <-m
   # saving sim results
-  save(out.pois, file=here("data","4_glmmPois_pearsonChisq.Rdata"))
+  save(out.pois, dharma.version, file=here("data","4_glmmPois_pearsonChisq.Rdata"))
 }
 
 

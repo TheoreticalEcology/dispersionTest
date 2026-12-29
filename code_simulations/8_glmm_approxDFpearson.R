@@ -5,9 +5,9 @@
 library(DHARMa)
 library(lme4)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
-# reproducible parallel simulations: one seed for the whole script
-source(here("functions_others", "runBenchmarksSeeded.R"))
+# one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1017)
 
 # testing the approximation alternatives for DF in GLMMs
@@ -76,12 +76,12 @@ for(s in ngroups) {
       return(unlist(out))
     }
 
-    out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
+    out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
                          nRep = nRep, parallel = T, exportGlobal = T)
     out.pois[[length(out.pois) + 1]] <- out
     names(out.pois)[length(out.pois)] <- paste(s, k, i, sep="_")
     # saving sim results
-    save(out.pois, file=here("data","8_approximateDFpearson.Rdata"))
+    save(out.pois, dharma.version, file=here("data","8_approximateDFpearson.Rdata"))
   }
  }
 }

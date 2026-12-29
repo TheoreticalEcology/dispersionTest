@@ -5,9 +5,9 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
-# reproducible parallel simulations: one seed for the whole script
-source(here("functions_others", "runBenchmarksSeeded.R"))
+# one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1007)
 
 # parameters
@@ -50,23 +50,23 @@ for (k in ntrials){
     out$Pear.stat <- testDispersion(fittedModel, plot = F,
                                     type="PearsonChisq")$statistic
     # DHARMa default residuals
-    res <- simulateResiduals(fittedModel)
+    res <- simulateResiduals(fittedModel, seed = FALSE)
     out$DHA.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
     out$DHA.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
     
     # DHARMa refit residuals -> bootstrapped Pearson
-    res <- simulateResiduals(fittedModel, refit=T)
+    res <- simulateResiduals(fittedModel, seed = FALSE, refit=T)
     out$Ref.p.val <- testDispersion(res, plot = F, type = "DHARMa")$p.value
     out$Ref.stat <- testDispersion(res, plot = F, type = "DHARMa")$statistic
     
     return(unlist(out))
   }
   
-  out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
+  out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
                        nRep=nRep, parallel = T, exportGlobal = T)
  trial.bin[[length(trial.bin) + 1]] <- out
   
   names(trial.bin)[length(trial.bin)] <- k
   # saving sim results
-  save(trial.bin, file=here("data","3b_glmBin_ntrials.Rdata"))
+  save(trial.bin, dharma.version, file=here("data","3b_glmBin_ntrials.Rdata"))
 }

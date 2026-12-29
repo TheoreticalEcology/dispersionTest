@@ -536,7 +536,7 @@ expecting intercept and slope in zero.
 
 resPA is calculated as the raw residual `residuals(model, type="response")` divided by the standard deviation of the simulations for the observation.
 
-**OBS**: for binomial, this doesn't make sence because the raw residual is the difference in the proportions and the expected standard deviation is in number of successes. 
+**OBS**: with DHARMa >= 0.6.0, for k/n binomial models both the raw residuals and the expected standard deviation are in number of successes. In results simulated with earlier versions, the raw residual was the difference in proportions, so resPA is not meaningful for binomial there.
 
 ### Slope
 

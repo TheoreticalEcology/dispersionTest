@@ -26,7 +26,7 @@ Users can substitute the simulated data and model by their own data and model ob
 Loading used packages:
 
 ```{r, message=F}
-library(DHARMa) #v0.5.0 dispersion test and other models' diagnostic 
+library(DHARMa) #v0.6.0 dispersion test and other models' diagnostic 
 library(lme4) # for GLMMs
 
 set.seed(2025) # for reproducible examples
@@ -75,7 +75,7 @@ res <- simulateResiduals(model, refit = F)
 testDispersion(res, type = "DHARMa")
 ```
 
-For **GLMMs** and `DHARMa`v0.5.0, the options for simulating results **conditionally on the random effects** is the default for most of supported models.
+For **GLMMs** and `DHARMa` >= v0.5.0, the options for simulating results **conditionally on the random effects** is the default for most of supported models.
 
 ```{r, eval=F, echo=T}
 res <- simulateResiduals(modelGLMM, refit = F)
@@ -214,7 +214,7 @@ summary(poisModelMM)
 
 ### Testing dispersion
 
-Note that all dispersion statistics presented values below the expected value of 1 (around 0.88), while the simulation-based unconditional test presented the lowest dispersion statistics (0.65). 
+Note that all dispersion statistics presented values below the expected value of 1 (between 0.82 and 0.89), while the simulation-based unconditional test presented the lowest dispersion statistics (0.67). 
 
 The two-sided Chi-squared Pearson dispersion test was marginaly significant (p = 0.06), but towards underdispersion (the opposite expectation). When testing only for overdispersion with the same test, the p-value was non-significant.
 
@@ -278,7 +278,7 @@ summary(poisModelMM)
 
 Notice that the nonparameric Pearson residuals test presented some warning messages of convergence failure in models refited by the bootstrapping procedure. Convergence and other model fitting problems may arrise when applying parametric bootstrapping in GLMMs, even with a simple GLMM as the one of the example (just one random intercept). Convergence problems tend to be increase for more complex models. 
 
-The dispersion statistics were similar across tests, except for the simulation-based unconditional test, which was also the only model to present a non-significant p-value (very low power).
+All tests except the simulation-based unconditional test detected the overdispersion. The conditional simulation-based test presented the highest dispersion statistic (3.56, compared with 2.35 to 2.52 for the Pearson-based tests), while the unconditional test had a non-significant p-value (very low power).
 
 1. **Parametric bootstrap Pearson dispersion test**: 
 ```{r}

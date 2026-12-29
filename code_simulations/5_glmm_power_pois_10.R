@@ -5,9 +5,9 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
-# reproducible parallel simulations: one seed for the whole script
-source(here("functions_others", "runBenchmarksSeeded.R"))
+# one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1012)
 library(lme4)
 
@@ -63,17 +63,17 @@ for(m in ngroups){
                                         type="PearsonChisq")$statistic
         
         # DHARMa unconditional
-        res <- simulateResiduals(fittedModel, refit=F, simulateREs = "unconditional")
+        res <- simulateResiduals(fittedModel, seed = FALSE, refit=F, simulateREs = "unconditional")
         out$dhaUN.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
         out$dhaUN.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
         
         # DHARMa default conditional
-        res <- simulateResiduals(fittedModel, refit=F, simulateREs = "conditional")
+        res <- simulateResiduals(fittedModel, seed = FALSE, refit=F, simulateREs = "conditional")
         out$dhaCO.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
         out$dhaCO.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
     
         # DHARMa refit conditional
-        res <- simulateResiduals(fittedModel, refit=T, simulateREs = "conditional")
+        res <- simulateResiduals(fittedModel, seed = FALSE, refit=T, simulateREs = "conditional")
         out$refCO.p.val <- testDispersion(res, plot = F, type = "DHARMa")$p.value
         out$refCO.stat <- testDispersion(res, plot = F, type = "DHARMa")$statistic
         
@@ -81,12 +81,12 @@ for(m in ngroups){
         return(unlist(out))
       }
       
-      out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
+      out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
                            nRep=nRep, parallel = T, exportGlobal = T)
       out.pois[[length(out.pois) + 1]] <- out
       names(out.pois)[length(out.pois)] <- paste(m, k, i, sep="_")
       # saving sim results
-      save(out.pois, file=here("data","5_glmmPois_power_10.Rdata"))
+      save(out.pois, dharma.version, file=here("data","5_glmmPois_power_10.Rdata"))
     }
   }
 }

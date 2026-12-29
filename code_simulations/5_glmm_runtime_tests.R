@@ -6,6 +6,7 @@ set.seed(1)
 library(DHARMa)
 library(tidyverse)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 library(lme4)
 library(parallel)
 library(cowplot)
@@ -54,11 +55,11 @@ run_sim <- function(i) {
   paramP <- system.time(for (r in 1:100)
     testDispersion(fittedModel, plot = FALSE, type = "PearsonChisq"))[3] / 100
   
-  nonparamP <- system.time(testDispersion(simulateResiduals(fittedModel,
+  nonparamP <- system.time(testDispersion(simulateResiduals(fittedModel, seed = FALSE,
                                                             refit = TRUE),
                                           plot = FALSE, type = "DHARMa"))[3]
   
-  simbased <- system.time(testDispersion(simulateResiduals(fittedModel,
+  simbased <- system.time(testDispersion(simulateResiduals(fittedModel, seed = FALSE,
                                                            refit = FALSE),
                                          plot = FALSE, type = "DHARMa"))[3]
   
@@ -89,7 +90,7 @@ times <- as.data.frame(do.call(rbind, results_list)) %>%
                            `sim-based variance`="simbased.elapsed")) %>%
   mutate(test = fct_relevel(test, "Chi-squared Pearson","sim-based variance",
                             "param. boot. Pearson"))
-save(times, file=here("data", "5_glmmm_runtime_test.Rdata"))
+save(times, dharma.version, file=here("data", "5_glmmm_runtime_test.Rdata"))
 
 
 # stats

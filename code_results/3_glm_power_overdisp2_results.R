@@ -404,7 +404,8 @@ ggsave(here("figures", "3_glm_power_DGPcomparison.pdf"), width=10, height = 7)
 
 
 ## FIGURE DISPERSION STATISTICS together ####
-# NB: for k/n binomial models, DHARMa 0.5.0 computes the sim-based statistic from
+# NB: only for results simulated with DHARMa 0.5.0 (fixed in 0.5.1, #557):
+# for k/n binomial models, DHARMa 0.5.0 computed the sim-based statistic from
 # observed/simulated successes minus the fitted PROPORTION (getObservedResponse vs
 # getFitted), so between-observation variance of the mean enters the statistic and
 # pulls it towards 1 when the slope is not 0 (Poisson not affected). This shows

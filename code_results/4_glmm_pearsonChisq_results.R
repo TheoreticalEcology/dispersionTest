@@ -33,9 +33,10 @@ simuls.bin <- map_dfr(out.bin, "simulations", .id="ngroups")  %>%
   rename("overdispersion" = "controlValues")
 
 simuls.pois <- map_dfr(out.pois, "simulations", .id="ngroups")  %>%
-  rename("overdispersion" = "controlValues",
-         "Pear2.p.val" = "Pear2.p.var",
-         "PearG.p.val" = "PearG.p.var")
+  rename("overdispersion" = "controlValues") %>%
+  # older simulation results named these columns *.p.var
+  rename(any_of(c("Pear2.p.val" = "Pear2.p.var",
+                  "PearG.p.val" = "PearG.p.var")))
 
 ## power ####
 p.bin <- simuls.bin %>% dplyr::select(Pear2.p.val, PearG.p.val, replicate,

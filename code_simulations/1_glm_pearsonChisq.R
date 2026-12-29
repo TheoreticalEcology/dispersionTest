@@ -5,9 +5,9 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
-# reproducible parallel simulations (seeded per call from set.seed(k) below)
-source(here("functions_others", "runBenchmarksSeeded.R"))
+# seeds: runBenchmarks() draws one seed per replicate from set.seed(k) below
 
 ####################
 ##### Binomial #####
@@ -60,7 +60,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
       return(unlist(out))
     }
     
-    out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
+    out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
                          nRep=1000, parallel = T, exportGlobal = TRUE)
     #simulations
     stats <- as.data.frame(apply(as.data.frame(out$simulations), 2, unlist))
@@ -75,13 +75,13 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
   }
   final.res.bin[[k]] <- result
   final.sims.bin[[k]] <- sims
+  # saving at each step, so that an error does not lose the finished ones
+  save(final.res.bin, final.sims.bin, dharma.version, file = here("data", "1_glmBin_pearsonChisq.Rdata"))
 }
 
-# saving results
-save(final.res.bin, final.sims.bin, file = here("data", "1_glmBin_pearsonChisq.Rdata"))
 
 rm(list=ls())
-source(here("functions_others", "runBenchmarksSeeded.R"))
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
 
 ###################
@@ -134,7 +134,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
       return(unlist(out))
     }
     
-    out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
+    out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
                          nRep=1000, parallel = T, exportGlobal = TRUE)
     #simulations
     stats <- as.data.frame(apply(as.data.frame(out$simulations), 2, unlist))
@@ -149,7 +149,6 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
   }
   final.res.pois[[k]] <- result
   final.sims.pois[[k]] <- sims
+  # saving at each step, so that an error does not lose the finished ones
+  save(final.res.pois, final.sims.pois, dharma.version, file = here("data", "1_glmPois_pearsonChisq.Rdata"))
 }
-
-# saving results
-save(final.res.pois, final.sims.pois, file = here("data", "1_glmPois_pearsonChisq.Rdata"))

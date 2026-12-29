@@ -5,9 +5,9 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
-# reproducible parallel simulations: one seed for the whole script
-source(here("functions_others", "runBenchmarksSeeded.R"))
+# one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1002)
 
 
@@ -50,12 +50,12 @@ for (i in intercept){
     out$Pear.stat <- testDispersion(fittedModel, plot = F, 
                                     type="PearsonChisq")$statistic
     # DHARMa default residuals
-    res <- simulateResiduals(fittedModel)
+    res <- simulateResiduals(fittedModel, seed = FALSE)
     out$DHA.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
     out$DHA.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
     
     # DHARMa refit residuals -> bootstrapped Pearson
-    res <- simulateResiduals(fittedModel, refit=T)
+    res <- simulateResiduals(fittedModel, seed = FALSE, refit=T)
     out$Ref.p.val <- testDispersion(res, plot = F, type = "DHARMa")$p.value
     out$Ref.stat <- testDispersion(res, plot = F, type = "DHARMa")$statistic
     
@@ -63,16 +63,13 @@ for (i in intercept){
   }
   
   
-  out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
+  out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
                        nRep=10000, parallel = T, exportGlobal = T)
-  out.bin[[length(out.bin) + 1]] <- out
+  out.bin[[as.character(i)]] <- out
+  # saving at each step, so that an error does not lose the finished ones
+  save(out.bin, sampleSize, intercept, dharma.version,
+       file = here("data", "2_glmBin_type1.Rdata"))
 }
-
-names(out.bin) <- intercept
-
-# saving sim results
-save(out.bin,sampleSize,intercept, file=here("data", 
-                                             "2_glmBin_type1.Rdata"))
 
 
 ###################
@@ -114,12 +111,12 @@ for (i in intercept){
     out$Pear.stat <- testDispersion(fittedModel, plot = F, 
                                     type="PearsonChisq")$statistic
     # DHARMa default residuals
-    res <- simulateResiduals(fittedModel)
+    res <- simulateResiduals(fittedModel, seed = FALSE)
     out$DHA.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
     out$DHA.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
     
     # DHARMa refit residuals -> bootstrapped Pearson
-    res <- simulateResiduals(fittedModel, refit=T)
+    res <- simulateResiduals(fittedModel, seed = FALSE, refit=T)
     out$Ref.p.val <- testDispersion(res, plot = F, type = "DHARMa")$p.value
     out$Ref.stat <- testDispersion(res, plot = F, type = "DHARMa")$statistic
     
@@ -127,27 +124,10 @@ for (i in intercept){
   }
   
   
-  out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
+  out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
                        nRep=10000, parallel = T, exportGlobal = T)
-  out.pois[[length(out.pois) + 1]] <- out
+  out.pois[[as.character(i)]] <- out
+  # saving at each step, so that an error does not lose the finished ones
+  save(out.pois, sampleSize, intercept, dharma.version,
+       file = here("data", "2_glmPois_type1.Rdata"))
 }
-
-names(out.pois) <- intercept
-
-# saving sim results
-save(out.pois,sampleSize,intercept, file=here("data", 
-                                             "2_glmPois_type1.Rdata"))
-
-
-
-
-
-
-
-
-
-
-
-
-
-

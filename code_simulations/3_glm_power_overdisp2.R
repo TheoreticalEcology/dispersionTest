@@ -6,9 +6,9 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 
-# reproducible parallel simulations: one seed for the whole script
-source(here("functions_others", "runBenchmarksSeeded.R"))
+# one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1004)
 
 # createData_ud(): DHARMa::createData() extended with the arguments
@@ -84,7 +84,7 @@ for (k in sampleSize){
                                            alternative = "greater")$p.value
 
       # DHARMa default residuals
-      res <- simulateResiduals(fittedModel)
+      res <- simulateResiduals(fittedModel, seed = FALSE)
       t2 <- testDispersion(res, type = "DHARMa", plot = F)
       out$DHA.p.val     <- t2$p.value
       out$DHA.stat      <- t2$statistic
@@ -92,7 +92,7 @@ for (k in sampleSize){
                                           alternative = "greater")$p.value
 
       # DHARMa refit residuals -> bootstrapped Pearson
-      res <- simulateResiduals(fittedModel, refit = T)
+      res <- simulateResiduals(fittedModel, seed = FALSE, refit = T)
       t2 <- testDispersion(res, type = "DHARMa", plot = F)
       out$Ref.p.val     <- t2$p.value
       out$Ref.stat      <- t2$statistic
@@ -102,18 +102,14 @@ for (k in sampleSize){
       return(unlist(out))
     }
 
-    out <- runBenchmarksSeeded(calculateStatistics, controlValues = phi,
+    out <- runBenchmarks(calculateStatistics, controlValues = phi,
                          nRep = 1000, parallel = ncores, exportGlobal = T)
-    out.bin[[length(out.bin) + 1]] <- out
+    out.bin[[paste(i, k, sep = "_")]] <- out
+    # saving at each step, so that an error does not lose the finished ones
+    save(out.bin, sampleSize, intercept, phi, dharma.version,
+         file = here("data", "3_glmBin_power_overdisp2.Rdata"))
   }
 }
-
-names(out.bin) <- as.vector(unite(expand.grid(intercept,sampleSize), "sim"))$sim
-
-# saving sim results
-save(out.bin, sampleSize, intercept, phi,
-     file = here("data", "3_glmBin_power_overdisp2.Rdata"))
-
 
 
 ###################
@@ -161,7 +157,7 @@ for (k in sampleSize){
                                            alternative = "greater")$p.value
 
       # DHARMa default residuals
-      res <- simulateResiduals(fittedModel)
+      res <- simulateResiduals(fittedModel, seed = FALSE)
       t2 <- testDispersion(res, type = "DHARMa", plot = F)
       out$DHA.p.val     <- t2$p.value
       out$DHA.stat      <- t2$statistic
@@ -169,7 +165,7 @@ for (k in sampleSize){
                                           alternative = "greater")$p.value
 
       # DHARMa refit residuals -> bootstrapped Pearson
-      res <- simulateResiduals(fittedModel, refit = T)
+      res <- simulateResiduals(fittedModel, seed = FALSE, refit = T)
       t2 <- testDispersion(res, type = "DHARMa", plot = F)
       out$Ref.p.val     <- t2$p.value
       out$Ref.stat      <- t2$statistic
@@ -179,15 +175,11 @@ for (k in sampleSize){
       return(unlist(out))
     }
 
-    out <- runBenchmarksSeeded(calculateStatistics, controlValues = phi,
+    out <- runBenchmarks(calculateStatistics, controlValues = phi,
                          nRep = 1000, parallel = ncores, exportGlobal = T)
-    out.pois[[length(out.pois) + 1]] <- out
+    out.pois[[paste(i, k, sep = "_")]] <- out
+    # saving at each step, so that an error does not lose the finished ones
+    save(out.pois, sampleSize, intercept, phi, dharma.version,
+         file = here("data", "3_glmPois_power_overdisp2.Rdata"))
   }
 }
-
-names(out.pois) <- as.vector(unite(expand.grid(intercept,sampleSize), "sim"))$sim
-
-
-# saving sim results
-save(out.pois, sampleSize, intercept, phi,
-     file = here("data", "3_glmPois_power_overdisp2.Rdata"))
