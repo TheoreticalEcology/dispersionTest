@@ -64,7 +64,7 @@ liar
 
 In December 2026, `hartig` had 11 nodes with 24 cores and 126 GB each (264 cores). `PPN` in `submit.sh` (cores per job, now 24) must not be larger than the cores of one node: all workers of a job have to be on the same node, so more than one node per job does not help.
 
-All simulation jobs together ask for 347 cores and 258 GB, more than the queue has. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue. The nodes are shared with the queues `serial` and `common`, so jobs may also wait for jobs of other groups: `pbstop` shows all jobs on the nodes (`qstat` shows only your own). To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
+All simulation jobs together ask for 340 cores and 170 GB, more than the queue has. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue. The nodes are shared with the queues `serial` and `common`, so jobs may also wait for jobs of other groups: `pbstop` shows all jobs on the nodes (`qstat` shows only your own). To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
 
 ## 2. Submit
 
@@ -118,18 +118,20 @@ A script always starts from the beginning. With the same seed it gives the same 
 
 Queue `hartig` (`qparams`): at most 672 h per job, and 144 jobs per user in the queue.
 
-**Memory.** Each worker is a separate R process, so memory = (cores + 1) x memory per process; `submit.sh` calculates it. One worker used at most 1.1 GB with n = 10000 (`MB_LARGE`) and 0.5 GB in the other scripts (`MB_SMALL`), measured on a Mac with DHARMa 0.6.0. The pilot job measures it on Athene.
+**Memory.** Each worker is a separate R process, so memory = (cores + 1) x memory per process; `submit.sh` calculates it. Pilot job on Athene (December 2026): at most 670 MB per worker with n = 10000 (`MB_LARGE`) and 320 MB in the GLMMs with n = 1000 (`MB_SMALL`). Script 8 uses about 1.5 times more than the other GLMMs (measured on a Mac).
 
 **Cores.** Each `runBenchmarks()` call starts new R workers, which takes some seconds (3 s with 4 cores on a Mac). This time is lost, so scripts with many short calls (`1`, `3b`, `6`, `7`) get fewer cores.
 
-**Time.** Estimated from the times saved in the previous results and from one replicate measured with DHARMa 0.6.0 on a Mac (about 22 s for a GLMM with n = 1000, almost all in the refit):
+**Time.** Estimated from the times saved in the previous results, and corrected with the pilot job: Athene (a node with 16 cores) needed 82 s for a GLMM with n = 1000 and 16 s for a GLM with n = 10000, 3.7 and 2.6 times more than a Mac.
 
 | Scripts | Core hours (approx.) | Hours with 24 cores |
 |---|---|---|
-| `5_glmm_power_*` | 550 - 850 each, 4000 in total | 23 - 35 |
-| `3_glm_power` | 270 | 11 |
-| `2_glm_type1` | 190 | 8 |
-| `3c`, `3d`, `8` | 30 - 80 each | 1 - 4 |
-| others | less than 30 each | few |
+| `5_glmm_power_*` | 2500 - 3200 each, 17000 in total | 110 - 140 |
+| `3_glm_power` | 700 | 30 |
+| `2_glm_type1` | 500 | 20 |
+| `3c`, `3d`, `8` | 100 - 300 each | 5 - 12 |
+| others | less than 110 each | few, up to 14 with 8 cores |
 
-The cores of Athene may be slower, so the walltimes in `submit.sh` are several times longer.
+**Runtime of the tests.** `3_glm_power` and `5_glmm_power_*` also measure the runtime of each test. They are separate jobs, so the runtimes of different scripts are only comparable if the nodes have the same CPU: the CPU and the number of cores are saved with the results (`run.info`), and `code_results/5_runtime_results.R` warns if they differ.
+
+The walltimes in `submit.sh` are at least 2 times longer than these estimates, because a job stopped by its walltime has to start again from the beginning.

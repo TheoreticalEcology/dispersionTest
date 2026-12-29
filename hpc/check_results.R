@@ -29,7 +29,6 @@ file                              object          n
 5_glmmPois_power_10.Rdata         out.pois        20
 5_glmmPois_power_50.Rdata         out.pois        20
 5_glmmPois_power_100.Rdata        out.pois        15
-5_glmmm_runtime_test.Rdata        times           3
 6_approxPear_bin.Rdata            out.bin         18
 6_approxPear_pois.Rdata           out.pois        18
 7_glmmBin_alternative_power.Rdata  out.binA       39
@@ -46,9 +45,7 @@ for (i in 1:nrow(expected)) {
   e <- new.env()
   loaded <- try(load(file, envir = e), silent = TRUE)
   if (inherits(loaded, "try-error")) { expected$DHARMa[i] <- "file not readable"; next }
-  # for the runtime test: number of tests, for the others: number of combinations
-  res <- e[[expected$object[i]]]
-  expected$done[i] <- if (is.data.frame(res)) length(unique(res$test)) else length(res)
+  expected$done[i] <- length(e[[expected$object[i]]])
   if (!is.null(e$dharma.version)) expected$DHARMa[i] <- paste(e$dharma.version, collapse = " ")
 }
 

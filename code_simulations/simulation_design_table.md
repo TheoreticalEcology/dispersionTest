@@ -27,7 +27,6 @@ All data were simulated with `DHARMa::createData()` (scripts 3c and 3d: `createD
 | 5_glmm_power_pois_10 | Type I error and power | GLMM | Poisson | – | −1.5, 0, 1.5, 3 | 1 | 50, 100, 200, 500, 1000 | 0–1 (11) | 10 | same as above | 220 | 1,000 | 220,000 |
 | 5_glmm_power_pois_50 | Type I error and power | GLMM | Poisson | – | −3, −1.5, 0, 1.5, 3 | 1 | 100, 200, 500, 1000 | 0–1 (11) | 50 | same as above | 220 | 1,000 | 220,000 |
 | 5_glmm_power_pois_100 | Type I error and power | GLMM | Poisson | – | −3, −1.5, 0, 1.5, 3 | 1 | 200, 500, 1000 | 0–1 (11) | 100 | same as above | 165 | 1,000 | 165,000 |
-| 5_glmm_runtime_tests | Runtime | GLMM | Poisson | – | 0 | 1 | 1000 | 0.5 | 100 | Pearson χ²; DHARMa sim-based; DHARMa refit | 1 | 1,000 | 1,000 |
 | 6_alternative_DHARMa | Alternative DHARMa test vs. number of DHARMa simulations (nSim = 50, 250, 1000) | GLM | Binomial | 10 | −1.5, 0, 1.5 | 1 | 100, 1000 | 0–1 (11) | – | Pearson χ²; DHARMa sim-based; alternative (approx. Pearson) | 198 | 1,000 | 198,000 |
 | 6_alternative_DHARMa | Alternative DHARMa test vs. number of DHARMa simulations (nSim = 50, 250, 1000) | GLM | Poisson | – | −1.5, 0, 1.5 | 1 | 100, 1000 | 0–1 (11) | – | Pearson χ²; DHARMa sim-based; alternative (approx. Pearson) | 198 | 1,000 | 198,000 |
 | 7_alternative_DHARma_glmm_power | Power of alternative DHARMa test (conditional) | GLMM | Binomial | 10 | −1.5, 0, 1.5 | 1 | 20, 50, 100, 200, 500, 1000 | 0–1 (11) | 10 | Alternative (approx. Pearson) | 198 | 1,000 | 198,000 |
@@ -37,6 +36,8 @@ All data were simulated with `DHARMa::createData()` (scripts 3c and 3d: `createD
 | 7_alternative_DHARma_glmm_power | Power of alternative DHARMa test (conditional) | GLMM | Poisson | – | −1.5, 0, 1.5 | 1 | 100, 200, 500, 1000 | 0–1 (11) | 50 | Alternative (approx. Pearson) | 132 | 1,000 | 132,000 |
 | 7_alternative_DHARma_glmm_power | Power of alternative DHARMa test (conditional) | GLMM | Poisson | – | −1.5, 0, 1.5 | 1 | 200, 500, 1000 | 0–1 (11) | 100 | Alternative (approx. Pearson) | 99 | 1,000 | 99,000 |
 | 8_glmm_approxDFpearson | Approximate df for Pearson χ² in GLMMs | GLMM | Poisson | – | −1.5, 0, 1.5 | 1 | 200, 500, 1000 | 0–1 (11) | 10, 50, 100 | Pearson χ² with df: naive, Satterthwaite, KR, KR2 | 297 | 1,000 | 297,000 |
+
+Scripts 3_glm_power and 5_glmm_power_* also measure the runtime of each test in every dataset.
 
 ⁽ᵃ⁾ In script 1, each parameter combination was simulated 1,000 times, and a single Kolmogorov–Smirnov test compared the 1,000 Pearson statistics with the χ² distribution with the corresponding residual degrees of freedom. This procedure was repeated 100 times (seeds 1–100), so the reported result is the proportion of significant KS tests out of 100 replicates (100,000 datasets per combination).
 

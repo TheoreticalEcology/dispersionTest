@@ -7,6 +7,7 @@ library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 source(here("functions_others", "setCores.R")) # number of cores (ncores)
+source(here("functions_others", "runInfo.R")) # CPU and cores (run.info), for the runtimes
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1013)
@@ -55,7 +56,7 @@ for(m in ngroups){
                                Environment1 + (1|group),
                              data = testData, family = poisson()))
         # NA if the model cannot be fitted (e.g. all observations are zero)
-        if (inherits(fittedModel, "try-error")) return(rep(NA, 8))
+        if (inherits(fittedModel, "try-error")) return(rep(NA, 12))
         #results
         out <- list()
         
@@ -64,21 +65,33 @@ for(m in ngroups){
                                          type="PearsonChisq")$p.value
         out$Pear.stat <- testDispersion(fittedModel, plot = F, 
                                         type="PearsonChisq")$statistic
+        # runtime (s): one call is below the resolution of the clock, so mean of 100 calls
+        out$Pear.time <- system.time(for (r in 1:100)
+          testDispersion(fittedModel, plot = F, type="PearsonChisq"))[["elapsed"]] / 100
         
         # DHARMa unconditional
-        res <- simulateResiduals(fittedModel, seed = FALSE, refit=F, simulateREs = "unconditional")
-        out$dhaUN.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
-        out$dhaUN.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
+        out$dhaUN.time <- system.time({
+          res <- simulateResiduals(fittedModel, seed = FALSE, refit=F, simulateREs = "unconditional")
+          test <- testDispersion(res, type = "DHARMa", plot = F)
+        })[["elapsed"]]
+        out$dhaUN.p.val <- test$p.value
+        out$dhaUN.stat  <- test$statistic
         
         # DHARMa default conditional
-        res <- simulateResiduals(fittedModel, seed = FALSE, refit=F, simulateREs = "conditional")
-        out$dhaCO.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
-        out$dhaCO.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
+        out$dhaCO.time <- system.time({
+          res <- simulateResiduals(fittedModel, seed = FALSE, refit=F, simulateREs = "conditional")
+          test <- testDispersion(res, type = "DHARMa", plot = F)
+        })[["elapsed"]]
+        out$dhaCO.p.val <- test$p.value
+        out$dhaCO.stat  <- test$statistic
         
         # DHARMa refit conditional
-        res <- simulateResiduals(fittedModel, seed = FALSE, refit=T, simulateREs = "conditional")
-        out$refCO.p.val <- testDispersion(res, plot = F, type = "DHARMa")$p.value
-        out$refCO.stat <- testDispersion(res, plot = F, type = "DHARMa")$statistic
+        out$refCO.time <- system.time({
+          res <- simulateResiduals(fittedModel, seed = FALSE, refit=T, simulateREs = "conditional")
+          test <- testDispersion(res, type = "DHARMa", plot = F)
+        })[["elapsed"]]
+        out$refCO.p.val <- test$p.value
+        out$refCO.stat  <- test$statistic
         
         
         return(unlist(out))
@@ -89,7 +102,7 @@ for(m in ngroups){
       out.pois[[length(out.pois) + 1]] <- out
       names(out.pois)[length(out.pois)] <- paste(m, k, i, sep="_")
       # saving sim results
-      save(out.pois, dharma.version, file=here("data","5_glmmPois_power_50.Rdata"))
+      save(out.pois, dharma.version, run.info, file=here("data","5_glmmPois_power_50.Rdata"))
     }
   }
 }

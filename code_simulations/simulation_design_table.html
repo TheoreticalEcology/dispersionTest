@@ -739,22 +739,6 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>165,000</td>
 </tr>
 <tr class="even">
-<td>5_glmm_runtime_tests</td>
-<td>Runtime</td>
-<td>GLMM</td>
-<td>Poisson</td>
-<td>–</td>
-<td>0</td>
-<td>1</td>
-<td>1000</td>
-<td>0.5</td>
-<td>100</td>
-<td>Pearson χ²; DHARMa sim-based; DHARMa refit</td>
-<td>1</td>
-<td>1,000</td>
-<td>1,000</td>
-</tr>
-<tr class="odd">
 <td>6_alternative_DHARMa</td>
 <td>Alternative DHARMa test vs. number of DHARMa simulations (nSim = 50, 250, 1000)</td>
 <td>GLM</td>
@@ -770,7 +754,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>198,000</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>6_alternative_DHARMa</td>
 <td>Alternative DHARMa test vs. number of DHARMa simulations (nSim = 50, 250, 1000)</td>
 <td>GLM</td>
@@ -786,7 +770,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>198,000</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>7_alternative_DHARma_glmm_power</td>
 <td>Power of alternative DHARMa test (conditional)</td>
 <td>GLMM</td>
@@ -802,7 +786,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>198,000</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>7_alternative_DHARma_glmm_power</td>
 <td>Power of alternative DHARMa test (conditional)</td>
 <td>GLMM</td>
@@ -818,7 +802,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>132,000</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>7_alternative_DHARma_glmm_power</td>
 <td>Power of alternative DHARMa test (conditional)</td>
 <td>GLMM</td>
@@ -834,7 +818,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>99,000</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>7_alternative_DHARma_glmm_power</td>
 <td>Power of alternative DHARMa test (conditional)</td>
 <td>GLMM</td>
@@ -850,7 +834,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>165,000</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>7_alternative_DHARma_glmm_power</td>
 <td>Power of alternative DHARMa test (conditional)</td>
 <td>GLMM</td>
@@ -866,7 +850,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>132,000</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>7_alternative_DHARma_glmm_power</td>
 <td>Power of alternative DHARMa test (conditional)</td>
 <td>GLMM</td>
@@ -882,7 +866,7 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 <td>1,000</td>
 <td>99,000</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>8_glmm_approxDFpearson</td>
 <td>Approximate df for Pearson χ² in GLMMs</td>
 <td>GLMM</td>
@@ -900,6 +884,8 @@ variance is 1 in every GLMM and 0 in every GLM.</p>
 </tr>
 </tbody>
 </table>
+<p>Scripts 3_glm_power and 5_glmm_power_* also measure the runtime of each
+test in every dataset.</p>
 <p>⁽ᵃ⁾ In script 1, each parameter combination was simulated 1,000
 times, and a single Kolmogorov–Smirnov test compared the 1,000 Pearson
 statistics with the χ² distribution with the corresponding residual

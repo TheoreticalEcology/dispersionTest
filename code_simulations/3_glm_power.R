@@ -7,6 +7,7 @@ library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
 source(here("functions_others", "setCores.R")) # number of cores (ncores)
+source(here("functions_others", "runInfo.R")) # CPU and cores (run.info), for the runtimes
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1003)
@@ -54,15 +55,24 @@ for (k in sampleSize){
                                        type="PearsonChisq")$p.value
       out$Pear.stat <- testDispersion(fittedModel, plot = F, 
                                       type="PearsonChisq")$statistic
+      # runtime (s): one call is below the resolution of the clock, so mean of 100 calls
+      out$Pear.time <- system.time(for (r in 1:100)
+        testDispersion(fittedModel, plot = F, type="PearsonChisq"))[["elapsed"]] / 100
       # DHARMa default residuals
-      res <- simulateResiduals(fittedModel, seed = FALSE)
-      out$DHA.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
-      out$DHA.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
+      out$DHA.time <- system.time({
+        res <- simulateResiduals(fittedModel, seed = FALSE)
+        test <- testDispersion(res, type = "DHARMa", plot = F)
+      })[["elapsed"]]
+      out$DHA.p.val <- test$p.value
+      out$DHA.stat  <- test$statistic
       
       # DHARMa refit residuals -> bootstrapped Pearson
-      res <- simulateResiduals(fittedModel, seed = FALSE, refit=T)
-      out$Ref.p.val <- testDispersion(res, plot = F, type = "DHARMa")$p.value
-      out$Ref.stat <- testDispersion(res, plot = F, type = "DHARMa")$statistic
+      out$Ref.time <- system.time({
+        res <- simulateResiduals(fittedModel, seed = FALSE, refit=T)
+        test <- testDispersion(res, type = "DHARMa", plot = F)
+      })[["elapsed"]]
+      out$Ref.p.val <- test$p.value
+      out$Ref.stat  <- test$statistic
       
       return(unlist(out))
     }
@@ -71,7 +81,7 @@ for (k in sampleSize){
                          nRep=1000, parallel = ncores, exportGlobal = T)
     out.bin[[paste(i, k, sep = "_")]] <- out
     # saving at each step, so that an error does not lose the finished ones
-    save(out.bin, sampleSize, intercept, overdispersion, dharma.version,
+    save(out.bin, sampleSize, intercept, overdispersion, dharma.version, run.info,
          file = here("data", "3_glmBin_power.Rdata"))
   }
 }
@@ -118,15 +128,24 @@ for (k in sampleSize){
                                        type="PearsonChisq")$p.value
       out$Pear.stat <- testDispersion(fittedModel, plot = F, 
                                       type="PearsonChisq")$statistic
+      # runtime (s): one call is below the resolution of the clock, so mean of 100 calls
+      out$Pear.time <- system.time(for (r in 1:100)
+        testDispersion(fittedModel, plot = F, type="PearsonChisq"))[["elapsed"]] / 100
       # DHARMa default residuals
-      res <- simulateResiduals(fittedModel, seed = FALSE)
-      out$DHA.p.val <- testDispersion(res, type = "DHARMa",plot = F)$p.value
-      out$DHA.stat  <- testDispersion(res, type = "DHARMa",plot = F)$statistic
+      out$DHA.time <- system.time({
+        res <- simulateResiduals(fittedModel, seed = FALSE)
+        test <- testDispersion(res, type = "DHARMa", plot = F)
+      })[["elapsed"]]
+      out$DHA.p.val <- test$p.value
+      out$DHA.stat  <- test$statistic
       
       # DHARMa refit residuals -> bootstrapped Pearson
-      res <- simulateResiduals(fittedModel, seed = FALSE, refit=T)
-      out$Ref.p.val <- testDispersion(res, plot = F, type = "DHARMa")$p.value
-      out$Ref.stat <- testDispersion(res, plot = F, type = "DHARMa")$statistic
+      out$Ref.time <- system.time({
+        res <- simulateResiduals(fittedModel, seed = FALSE, refit=T)
+        test <- testDispersion(res, type = "DHARMa", plot = F)
+      })[["elapsed"]]
+      out$Ref.p.val <- test$p.value
+      out$Ref.stat  <- test$statistic
       
       return(unlist(out))
     }
@@ -135,7 +154,7 @@ for (k in sampleSize){
                          nRep=1000, parallel = ncores, exportGlobal = T)
     out.pois[[paste(i, k, sep = "_")]] <- out
     # saving at each step, so that an error does not lose the finished ones
-    save(out.pois, sampleSize, intercept, overdispersion, dharma.version,
+    save(out.pois, sampleSize, intercept, overdispersion, dharma.version, run.info,
          file = here("data", "3_glmPois_power.Rdata"))
   }
 }

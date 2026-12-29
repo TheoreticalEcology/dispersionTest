@@ -13,8 +13,8 @@ QUEUE=hartig
 PPN=24        # cores per job, all on ONE node: not more than the cores of a node (24)
 # Memory per R process in MB: each core runs one, plus the main R session. Athene asks for at least 80 % use of the requested memory:
 # use the values given by the pilot job.
-MB_LARGE=1300 # scripts with n = 10000
-MB_SMALL=600  # all others
+MB_LARGE=800  # scripts with n = 10000
+MB_SMALL=400  # all others (script 8 needs more, see below)
 MB_RESULTS=1500 # results job (needs about 2 GB in total)
 
 cd "$(dirname "$0")/.." || exit 1      # root of the repository
@@ -74,16 +74,15 @@ sim 3b_glmBin_ntrials                 8      $MB_SMALL  48:00:00
 sim 3c_glm_power_NB_betabin           $PPN   $MB_SMALL  48:00:00
 sim 3d_glm_power_underdisp            $PPN   $MB_SMALL  48:00:00
 sim 4_glmm_pearsonChisq               $PPN   $MB_SMALL  48:00:00
-sim 5_glmm_power_bin_10               $PPN   $MB_SMALL 240:00:00
-sim 5_glmm_power_bin_50               $PPN   $MB_SMALL 240:00:00
-sim 5_glmm_power_bin_100              $PPN   $MB_SMALL 240:00:00
-sim 5_glmm_power_pois_10              $PPN   $MB_SMALL 240:00:00
-sim 5_glmm_power_pois_50              $PPN   $MB_SMALL 240:00:00
-sim 5_glmm_power_pois_100             $PPN   $MB_SMALL 240:00:00
-sim 5_glmm_runtime_tests              7      $MB_SMALL  48:00:00   # nCores <- 7 in the script
+sim 5_glmm_power_bin_10               $PPN   $MB_SMALL 360:00:00
+sim 5_glmm_power_bin_50               $PPN   $MB_SMALL 360:00:00
+sim 5_glmm_power_bin_100              $PPN   $MB_SMALL 360:00:00
+sim 5_glmm_power_pois_10              $PPN   $MB_SMALL 360:00:00
+sim 5_glmm_power_pois_50              $PPN   $MB_SMALL 360:00:00
+sim 5_glmm_power_pois_100             $PPN   $MB_SMALL 360:00:00
 sim 6_alternative_DHARMa              8      $MB_SMALL  48:00:00
 sim 7_alternative_DHARma_glmm_power   8      $MB_SMALL  48:00:00
-sim 8_glmm_approxDFpearson            $PPN   $MB_SMALL  48:00:00
+sim 8_glmm_approxDFpearson            $PPN   600        48:00:00   # glmmrBase
 
 # results: start only when all simulations submitted above finished without error
 case "$SELECTED" in *" results "*|*" all "*)

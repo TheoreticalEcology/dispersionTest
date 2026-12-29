@@ -19,6 +19,7 @@ for script in \
   3d_glm_power_underdisp_results.R \
   4_glmm_pearsonChisq_results.R \
   5_glmm_power_results.R \
+  5_runtime_results.R \
   6_alternative_DHARMa_GLM_results.Rmd \
   7_alternative_DHARma_glmm_results.Rmd \
   8_glmm_approxDFpearson_results.Rmd \

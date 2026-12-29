@@ -34,10 +34,11 @@ The number at the start of the name is the same for the simulation script, its r
 | `3d_glm_power_underdisp` | GLM: power, underdispersion (Conway-Maxwell-Poisson and -binomial) |
 | `4_glmm_pearsonChisq` | GLMM: Pearson chi-squared test |
 | `5_glmm_power_*` | GLMM: type I error and power; one script per distribution and number of groups |
-| `5_glmm_runtime_tests` | GLMM: runtime of the tests (simulation and figure in the same script) |
 | `6_alternative_DHARMa` | GLM: alternative simulation-based test |
 | `7_alternative_DHARma_glmm_power` | GLMM: alternative simulation-based test |
 | `8_glmm_approxDFpearson` | GLMM: approximate degrees of freedom for the Pearson test |
+
+The runtime of each test is measured in the simulations of `3_glm_power` and `5_glmm_power_*` (columns `*.time`, in seconds). `code_results/5_runtime_results.R` makes the summary and the figures.
 
 `code_results/9_summary_tests.R` makes the summary figure of the tests and needs no simulation.
 
@@ -59,7 +60,7 @@ Some scripts use the results of others, so all results should come from the same
 
 1. all scripts in `code_simulations` (independent of each other);
 2. `code_results/2_glm_type1_results.R`, which saves the calibrated alpha levels (`data/2_callibrated_alphaLevels.Rdata`) used by the results of scripts `3`, `3c` and `3d`;
-3. the other scripts in `code_results` (`3b`, `3c` and `3d` also use the simulations of script `3`; `3c` those of `3d`; `7` and `8` those of script `5`).
+3. the other scripts in `code_results` (`3b`, `3c` and `3d` also use the simulations of script `3`; `3c` those of `3d`; `7` and `8` those of script `5`; `5_runtime_results.R` those of `3` and `5`).
 
 Step 1 takes thousands of core hours, most of them in the scripts `5_glmm_power_*`. On the HPC, `bash hpc/submit.sh all` submits everything in this order. `bash hpc/run_results.sh` runs only steps 2 and 3, after checking that the simulations are complete.
 
@@ -67,6 +68,7 @@ Step 1 takes thousands of core hours, most of them in the scripts `5_glmm_power_
 
 - New simulations: overdispersion with negative binomial and beta-binomial data (`3c`) and underdispersion (`3d`).
 - All simulations use DHARMa 0.6.0, with seeds that make the parallel runs reproducible.
+- Runtime of the tests measured in all scenarios of `3_glm_power` and `5_glmm_power_*`, instead of a separate script with one GLMM scenario.
 - Number of cores in one file (`functions_others/setCores.R`), and new folder `hpc`.
 - The scripts of the manuscript figures and Table 1 moved from `functions_others` to `code_manuscript`.
 - GLMM simulations: a dataset whose model cannot be fitted (e.g. all observations are zero) gives `NA` instead of stopping the script.
