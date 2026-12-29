@@ -6,6 +6,7 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # seeds: runBenchmarks() draws one seed per replicate from set.seed(k) below
 
@@ -61,7 +62,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
     }
     
     out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
-                         nRep=1000, parallel = T, exportGlobal = TRUE)
+                         nRep=1000, parallel = ncores, exportGlobal = T)
     #simulations
     stats <- as.data.frame(apply(as.data.frame(out$simulations), 2, unlist))
     stats$intercept <- intercept[i]
@@ -82,6 +83,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
 
 rm(list=ls())
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 
 ###################
@@ -135,7 +137,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
     }
     
     out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
-                         nRep=1000, parallel = T, exportGlobal = TRUE)
+                         nRep=1000, parallel = ncores, exportGlobal = T)
     #simulations
     stats <- as.data.frame(apply(as.data.frame(out$simulations), 2, unlist))
     stats$intercept <- intercept[i]

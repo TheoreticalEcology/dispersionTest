@@ -1,7 +1,7 @@
 ### Dispersion Tests Project
 ## Results: power of dispersion tests under alternative OVERDISPERSION mechanisms
 ## negative binomial (Poisson) and beta-binomial (binomial), constant dispersion
-## factor phi (Rev. 2, Comments 2 and 13). Simulations: 3_glm_power_overdisp2.R
+## factor phi (Rev. 2, Comments 2 and 13). Simulations: 3c_glm_power_NB_betabin.R
 ## Melina Leite
 # Sep 26
 
@@ -160,7 +160,7 @@ statFig <- function(st, title, subtitle){
 #### Binomial ####
 ##############-###
 
-out.bin <- loadObj(here("data", "3_glmBin_power_overdisp2.Rdata"), "out.bin")
+out.bin <- loadObj(here("data", "3c_glmBin_power_betabin.Rdata"), "out.bin")
 simuls.bin <- bindSims(out.bin)
 
 ###### "RAW" Power (two-sided, alpha = 0.05) ######
@@ -177,21 +177,21 @@ gp.bin <- powerTable(simuls.bin, pcols = c("Pear.p.greater","DHA.p.greater","Ref
 bind_rows(list(uncalibrated=p.bin, calibrated= cp.bin, `one-sided (greater)` = gp.bin),
           .id="model") %>%
   powerFig("Binomial power: overdispersion (beta-binomial)", "1000 sim; Ntrials = 10")
-ggsave(here("figures", "3_glmBin_power_overdisp2.pdf"), width=10, height = 15)
+ggsave(here("figures", "3c_glmBin_power_betabin.pdf"), width=10, height = 15)
 
 
 ##### figure statistics #####
 st.bin <- statTable(simuls.bin)
 statFig(st.bin, "Binomial: dispersion statistics, overdispersion (beta-binomial)",
         "1000 sim; Ntrials = 10; dashed = phi")
-ggsave(here("figures", "3_glmBin_dispersionStats_overdisp2.pdf"), width=10, height = 15)
+ggsave(here("figures", "3c_glmBin_dispersionStats_betabin.pdf"), width=10, height = 15)
 
 
 ###############-##
 #### Poisson  ####
 ##############-###
 
-out.pois <- loadObj(here("data", "3_glmPois_power_overdisp2.Rdata"), "out.pois")
+out.pois <- loadObj(here("data", "3c_glmPois_power_NB.Rdata"), "out.pois")
 simuls.pois <- bindSims(out.pois)
 
 ##### "RAW" Power #####
@@ -208,14 +208,14 @@ gp.pois <- powerTable(simuls.pois, pcols = c("Pear.p.greater","DHA.p.greater","R
 bind_rows(list(uncalibrated=p.pois, calibrated= cp.pois, `one-sided (greater)` = gp.pois),
           .id="model") %>%
   powerFig("Poisson power: overdispersion (negative binomial)", "1000 sim")
-ggsave(here("figures", "3_glmPois_power_overdisp2.pdf"), width=10, height = 15)
+ggsave(here("figures", "3c_glmPois_power_NB.pdf"), width=10, height = 15)
 
 
 ##### figure statistics #####
 st.pois <- statTable(simuls.pois)
 statFig(st.pois, "Poisson: dispersion statistics, overdispersion (negative binomial)",
         "1000 simulations; dashed = phi")
-ggsave(here("figures", "3_glmPois_dispersionStats_overdisp2.pdf"), width=10, height = 15)
+ggsave(here("figures", "3c_glmPois_dispersionStats_NB.pdf"), width=10, height = 15)
 
 
 ## TABLE power + MCSE (Rev. 1, Comment 2: MC errors in the repository) ####
@@ -226,7 +226,7 @@ bind_rows(list(Poisson_uncalibrated = p.pois, Binomial_uncalibrated = p.bin,
   mutate(dgp = ifelse(model == "Poisson", "negative binomial", "beta-binomial")) %>%
   dplyr::select(model, dgp, calibration, sampleSize, intercept, phi, test,
                 nsim, p.sig, prop.sig, mcse, conf.low, conf.up) %>%
-  write_csv(here("data", "3_glm_power_overdisp2_MCSE.csv"))
+  write_csv(here("data", "3c_glm_power_NB_betabin_MCSE.csv"))
 
 
 
@@ -270,7 +270,7 @@ ggplot(sub.pow, aes(x=phi, y=prop.sig, col=test, linetype = calibration)) +
         legend.box.background = element_rect(fill = "gray94", color="gray94"),
         legend.position = c(0.01,0.87))
 
-ggsave(here("figures", "3_glm_both_power_overdisp2.pdf"), width=10, height = 6)
+ggsave(here("figures", "3c_glm_both_power_NB_betabin.pdf"), width=10, height = 6)
 
 
 
@@ -281,7 +281,7 @@ ggsave(here("figures", "3_glm_both_power_overdisp2.pdf"), width=10, height = 6)
 induced <- bind_rows(list(Poisson = st.pois, Binomial = st.bin), .id = "model") %>%
   filter(test == "Pear.stat.dispersion") %>%
   dplyr::select(model, sampleSize, intercept, phi, mean.stat, mcse)
-write_csv(induced, here("data", "3_glm_induced_dispersion_overdisp2.csv"))
+write_csv(induced, here("data", "3c_glm_induced_dispersion_NB_betabin.csv"))
 
 # same for the default DHARMa mechanism (Gaussian noise on the linear predictor,
 # 3_glm_power.R), where the induced dispersion depends on the intercept
@@ -324,7 +324,7 @@ g.ind2 <- induced %>% filter(sampleSize == 1000) %>%
 
 g.ind1 / g.ind2 + plot_layout(guides = "collect") +
   plot_annotation(caption = "Mean Pearson dispersion of the correct-mean GLM, n = 1000, 1000 simulations")
-ggsave(here("figures", "3_glm_induced_dispersion_overdisp2.pdf"), width=8, height = 8)
+ggsave(here("figures", "3c_glm_induced_dispersion_NB_betabin.pdf"), width=8, height = 8)
 
 
 
@@ -334,7 +334,7 @@ ggsave(here("figures", "3_glm_induced_dispersion_overdisp2.pdf"), width=8, heigh
 # data-generating mechanisms on one common scale:
 #   - Gaussian noise on the linear predictor (3_glm_power.R)
 #   - negative binomial / beta-binomial (this script)
-#   - Conway-Maxwell-Poisson / -binomial underdispersion (3_glm_power_underdisp.R)
+#   - Conway-Maxwell-Poisson / -binomial underdispersion (3d_glm_power_underdisp.R)
 
 # power tables with a common control column "level"
 powGauss <- bind_rows(lapply(simuls.gauss, powerTable, ctrl = "overdispersion"),
@@ -355,8 +355,8 @@ powList <- list(powGauss, powPhi)
 indList <- list(indGauss, indPhi)
 
 # underdispersion (if simulated): left side of the dispersion axis
-fUnder <- c(Poisson = here("data", "3_glmPois_power_underdisp.Rdata"),
-            Binomial = here("data", "3_glmBin_power_underdisp.Rdata"))
+fUnder <- c(Poisson = here("data", "3d_glmPois_power_underdisp.Rdata"),
+            Binomial = here("data", "3d_glmBin_power_underdisp.Rdata"))
 if (all(file.exists(fUnder))) {
   simU <- list(Poisson  = bindSims(loadObj(fUnder["Poisson"], "out.pois"), ctrl = "level"),
                Binomial = bindSims(loadObj(fUnder["Binomial"], "out.bin"), ctrl = "level"))
@@ -373,7 +373,7 @@ powDGP <- bind_rows(powList) %>%
          dgp = fct_relevel(dgp, "Gaussian noise", "NB / beta-binomial"))
 
 # induced dispersion of all DGPs (n = 1000) for the repository
-bind_rows(indList) %>% write_csv(here("data", "3_glm_induced_dispersion_allDGPs.csv"))
+bind_rows(indList) %>% write_csv(here("data", "3c_glm_induced_dispersion_allDGPs.csv"))
 
 powDGP %>%
   filter(intercept == 0, sampleSize %in% c(10, 100, 1000)) %>%
@@ -399,7 +399,7 @@ powDGP %>%
   theme(panel.background = element_rect(color="black"),
         legend.position = "bottom", legend.box = "vertical",
         legend.title = element_blank())
-ggsave(here("figures", "3_glm_power_DGPcomparison.pdf"), width=10, height = 7)
+ggsave(here("figures", "3c_glm_power_DGPcomparison.pdf"), width=10, height = 7)
 
 
 
@@ -447,7 +447,7 @@ dispersion %>% filter(intercept == 0) %>%
   theme(panel.background = element_rect(color="black"),
         text = element_text(size=12),
         axis.text = element_text(size=10))
-ggsave(here("figures", "3_glm_DISP_diff_DHA-Pear_overdisp2.pdf"), height=4, width=9)
+ggsave(here("figures", "3c_glm_DISP_diff_DHA-Pear_NB_betabin.pdf"), height=4, width=9)
 
 
 ##### DHARMa stats X Pearson Bootstrapping ####
@@ -464,7 +464,7 @@ dispersion %>% filter(intercept == 0) %>%
   theme(panel.background = element_rect(color="black"),
         text = element_text(size=12),
         axis.text = element_text(size=10))
-ggsave(here("figures", "3_glm_DISP_diff_DHA-Ref_overdisp2.pdf"), height=4, width=9)
+ggsave(here("figures", "3c_glm_DISP_diff_DHA-Ref_NB_betabin.pdf"), height=4, width=9)
 
 
 

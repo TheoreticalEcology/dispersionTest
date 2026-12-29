@@ -6,6 +6,7 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1007)
@@ -63,7 +64,7 @@ for (k in ntrials){
   }
   
   out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                       nRep=nRep, parallel = T, exportGlobal = T)
+                       nRep=nRep, parallel = ncores, exportGlobal = T)
  trial.bin[[length(trial.bin) + 1]] <- out
   
   names(trial.bin)[length(trial.bin)] <- k

@@ -7,6 +7,7 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1004)
@@ -21,7 +22,7 @@ set.seed(1004)
 #   Binomial: beta-binomial, rho = (phi - 1)/(Ntrials - 1)  -> Var = phi * N p (1 - p)
 # phi is therefore the same for every observation, intercept and sample size,
 # i.e. a common effect-size scale across simulation settings (Rev. 2, Comment 13).
-source(here("functions_others", "createData_underdispersion.R"))
+source(here("functions_others", "createData_ud.R"))
 
 # Note: all tests are run two-sided (DHARMa default, as in 3_glm_power.R).
 # One-sided p-values (alternative = "greater") are stored as well (*.p.greater),
@@ -33,9 +34,6 @@ source(here("functions_others", "createData_underdispersion.R"))
 # Beta-binomial with Ntrials = 10: phi = 5 <-> rho = 0.44 (phi must be < Ntrials).
 phi <- c(1, 1.1, 1.2, 1.35, 1.5, 1.75, 2, 2.5, 3, 4, 5)
 
-
-#parallel simulation N cores
-ncores <- 30
 
 ####################
 ##### Binomial #####
@@ -50,7 +48,7 @@ ncores <- 30
 #     - DHARMa refit (boostrapped Pearson residuals)
 
 
-# varying parameters (same grid as 3_glm_power_underdisp.R)
+# varying parameters (same grid as 3d_glm_power_underdisp.R)
 sampleSize = c(10,50,100,200,500,1000)
 intercept <- c(-1.5,0,1.5)
 
@@ -107,7 +105,7 @@ for (k in sampleSize){
     out.bin[[paste(i, k, sep = "_")]] <- out
     # saving at each step, so that an error does not lose the finished ones
     save(out.bin, sampleSize, intercept, phi, dharma.version,
-         file = here("data", "3_glmBin_power_overdisp2.Rdata"))
+         file = here("data", "3c_glmBin_power_betabin.Rdata"))
   }
 }
 
@@ -124,7 +122,7 @@ for (k in sampleSize){
 #     - DHARMa refit (boostrapped Pearson residuals)
 
 
-# varying parameters (same grid as 3_glm_power_underdisp.R)
+# varying parameters (same grid as 3d_glm_power_underdisp.R)
 sampleSize = c(10,50,100,200,500,1000)
 intercept <- c(-1.5,0,1.5,3)
 
@@ -180,6 +178,6 @@ for (k in sampleSize){
     out.pois[[paste(i, k, sep = "_")]] <- out
     # saving at each step, so that an error does not lose the finished ones
     save(out.pois, sampleSize, intercept, phi, dharma.version,
-         file = here("data", "3_glmPois_power_overdisp2.Rdata"))
+         file = here("data", "3c_glmPois_power_NB.Rdata"))
   }
 }

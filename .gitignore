@@ -5,6 +5,7 @@
 .DS_Store
 
 nohup.out
+Rplots.pdf
 
 *.Rout
 

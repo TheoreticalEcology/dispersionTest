@@ -5,6 +5,7 @@
 library(DHARMa)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1015)
@@ -107,7 +108,7 @@ for(s in nSim) {
     }
 
     out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                         nRep = nRep, parallel = T, exportGlobal = T)
+                         nRep = nRep, parallel = ncores, exportGlobal = T)
     out.pois[[length(out.pois) + 1]] <- out
     names(out.pois)[length(out.pois)] <- paste(s, k, i, sep="_")
     # saving sim results
@@ -172,7 +173,7 @@ for(s in nSim) {
       }
 
       out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                           nRep = nRep, parallel = T, exportGlobal = T)
+                           nRep = nRep, parallel = ncores, exportGlobal = T)
       out.bin[[length(out.bin) + 1]] <- out
       names(out.bin)[length(out.bin)] <- paste(s, k, i, sep="_")
       # saving sim results

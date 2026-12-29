@@ -18,7 +18,12 @@ approximateDFpearson <- function(model, data, type=c("naive", "KR", "KR2", "sat"
     rdf <- df.residual(model) 
     } else{
     f1 <- glmmrBase::lme4_to_glmmr(formula(model), colnames(data))
-    mod <- glmmrBase::Model$new(f1, data=data, family=poisson())
+    # estimates of the fitted model: without them, glmmrBase uses random values
+    # (random intercept variance on the log scale; 1e-6 if it was estimated as zero)
+    variance <- max(as.numeric(lme4::VarCorr(model)[[1]]), 1e-6)
+    mod <- glmmrBase::Model$new(f1, data=data, family=poisson(),
+                                mean=as.numeric(lme4::fixef(model)),
+                                covariance=log(variance))
     rdf <- dim(data)[1]- mod$small_sample_correction(type)$dof[1]
     }
   

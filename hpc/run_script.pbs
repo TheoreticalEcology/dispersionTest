@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -S /bin/bash
+# Runs ONE script of the repository as a PBS job on Athene.
+# Not submitted directly: hpc/submit.sh calls it and sets the queue, cores,
+# memory, walltime and the variables SCRIPT and CONDA_PREFIX.
+
+cd "$PBS_O_WORKDIR" || exit 1          # root of the repository
+
+export PATH="$CONDA_PREFIX/bin:$PATH"  # R of the conda environment active at submission
+export LANG=en_US.UTF-8                # special characters in the figures
+
+# cores reserved for this job, read by functions_others/setCores.R
+export NCORES=${PBS_NUM_PPN:-$(wc -l < "$PBS_NODEFILE")}
+# each R worker uses one core only (no extra threads of the linear algebra library)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+# different port for each job, so that two jobs on the same node do not collide
+export R_PARALLEL_PORT=$((11000 + ${PBS_JOBID%%[!0-9]*} % 1000))
+
+# output of R, can be read while the job is running
+LOG=hpc/logs/$(basename "$SCRIPT").Rout
+
+echo "$SCRIPT | job $PBS_JOBID | $(hostname) | $NCORES cores | $(date)" > "$LOG"
+case "$SCRIPT" in
+  *.sh) bash "$SCRIPT"    >> "$LOG" 2>&1 ;;
+  *)    Rscript "$SCRIPT" >> "$LOG" 2>&1 ;;
+esac
+STATUS=$?
+echo "finished with status $STATUS | $(date)" >> "$LOG"
+exit $STATUS                           # not 0 = error: the results job will not start

@@ -132,7 +132,7 @@ statFig <- function(st, title, subtitle){
 #### Binomial ####
 ##############-###
 
-load(here("data", "3_glmBin_power_underdisp.Rdata")) # simulated data
+load(here("data", "3d_glmBin_power_underdisp.Rdata")) # simulated data
 simuls.bin <- bindSims(out.bin)
 
 ###### "RAW" Power (two-sided, alpha = 0.05) ######
@@ -149,21 +149,21 @@ lp.bin <- powerTable(simuls.bin, pcols = c("Pear.p.less","DHA.p.less","Ref.p.les
 bind_rows(list(uncalibrated=p.bin, calibrated= cp.bin, `one-sided (less)` = lp.bin),
           .id="model") %>%
   powerFig("Binomial power: underdispersion (CMB)", "1000 sim; Ntrials = 10")
-ggsave(here("figures", "3_glmBin_power_underdisp.pdf"), width=10, height = 15)
+ggsave(here("figures", "3d_glmBin_power_underdisp.pdf"), width=10, height = 15)
 
 
 ##### figure statistics #####
 st.bin <- statTable(simuls.bin)
 statFig(st.bin, "Binomial: dispersion statistics, underdispersion (CMB)",
         "1000 sim; Ntrials=10; dashed = 1-u")
-ggsave(here("figures", "3_glmBin_dispersionStats_underdisp.pdf"), width=10, height = 15)
+ggsave(here("figures", "3d_glmBin_dispersionStats_underdisp.pdf"), width=10, height = 15)
 
 
 ###############-##
 #### Poisson  ####
 ##############-###
 
-load(here("data", "3_glmPois_power_underdisp.Rdata"))
+load(here("data", "3d_glmPois_power_underdisp.Rdata"))
 simuls.pois <- bindSims(out.pois)
 
 ##### "RAW" Power #####
@@ -180,14 +180,14 @@ lp.pois <- powerTable(simuls.pois, pcols = c("Pear.p.less","DHA.p.less","Ref.p.l
 bind_rows(list(uncalibrated=p.pois, calibrated= cp.pois, `one-sided (less)` = lp.pois),
           .id="model") %>%
   powerFig("Poisson power: underdispersion (CMP)", "1000 sim")
-ggsave(here("figures", "3_glmPois_power_underdisp.pdf"), width=10, height = 15)
+ggsave(here("figures", "3d_glmPois_power_underdisp.pdf"), width=10, height = 15)
 
 
 ##### figure statistics #####
 st.pois <- statTable(simuls.pois)
 statFig(st.pois, "Poisson: dispersion statistics, underdispersion (CMP)",
         "1000 simulations; dashed = 1-u")
-ggsave(here("figures", "3_glmPois_dispersionStats_underdisp.pdf"), width=10, height = 15)
+ggsave(here("figures", "3d_glmPois_dispersionStats_underdisp.pdf"), width=10, height = 15)
 
 
 
@@ -197,7 +197,7 @@ ggsave(here("figures", "3_glmPois_dispersionStats_underdisp.pdf"), width=10, hei
 induced <- bind_rows(list(Poisson = st.pois, Binomial = st.bin), .id = "model") %>%
   filter(test == "Pear.stat.dispersion") %>%
   dplyr::select(model, sampleSize, intercept, underdispersion, mean.stat, mcse)
-write_csv(induced, here("data", "3_glm_induced_dispersion_underdisp.csv"))
+write_csv(induced, here("data", "3d_glm_induced_dispersion_underdisp.csv"))
 
 # large n only (n = 1000, 10000): the achieved dispersion by intercept
 induced %>% filter(sampleSize %in% c(1000, 10000)) %>%
@@ -210,7 +210,7 @@ induced %>% filter(sampleSize %in% c(1000, 10000)) %>%
              labeller = labeller(sampleSize = function(x) paste("n =", x))) +
   ylab("Achieved Pearson dispersion") + xlab("Underdispersion (u)") +
   theme(panel.background = element_rect(color="black"))
-ggsave(here("figures", "3_glm_induced_dispersion_underdisp.pdf"), width=8, height = 6)
+ggsave(here("figures", "3d_glm_induced_dispersion_underdisp.pdf"), width=8, height = 6)
 
 
 
@@ -253,7 +253,7 @@ ggplot(sub.pow, aes(x=underdispersion, y=prop.sig, col=test, linetype = calibrat
         legend.box.background = element_rect(fill = "gray94", color="gray94"),
         legend.position = c(0.01,0.87))
 
-ggsave(here("figures", "3_glm_both_power_underdisp.pdf"), width=10, height = 6)
+ggsave(here("figures", "3d_glm_both_power_underdisp.pdf"), width=10, height = 6)
 
 
 
@@ -296,7 +296,7 @@ bind_rows(pow.over, pow.under) %>%
   ylab("Power (two-sided, α = 0.05)") +
   theme(panel.background = element_rect(color="black"),
         legend.position = "bottom", legend.title = element_blank())
-ggsave(here("figures", "3_glm_both_power_over_under.pdf"), width=10, height = 6)
+ggsave(here("figures", "3d_glm_both_power_over_under.pdf"), width=10, height = 6)
 
 
 
@@ -345,9 +345,9 @@ type1Fig <- function(dat){
 
 # two-sided (directly comparable with Fig. 2)
 t1 %>% filter(alternative == "two.sided") %>% type1Fig()
-ggsave(here("figures", "3_glm_type1_underdisp.pdf"), width=10, height = 7, bg="white")
+ggsave(here("figures", "3d_glm_type1_underdisp.pdf"), width=10, height = 7, bg="white")
 
 # one-sided (alternative = "less")
 t1 %>% filter(alternative == "less") %>% type1Fig() +
   ggtitle("Type I error, one-sided test for underdispersion (alternative = 'less')")
-ggsave(here("figures", "3_glm_type1_underdisp_less.pdf"), width=10, height = 7, bg="white")
+ggsave(here("figures", "3d_glm_type1_underdisp_less.pdf"), width=10, height = 7, bg="white")

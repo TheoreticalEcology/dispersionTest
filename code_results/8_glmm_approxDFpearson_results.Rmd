@@ -48,6 +48,10 @@ To create the Chi-squared Pearson test with the approximate residual degrees of 
 -   I subtracted the sample size from this df to have the residual df.\
 -   I used two.sides test.
 
+**OBS**: until version 0.9 of this repository, the estimates of the fitted model were not given to `glmmrBase`, which then used random values for the variance and the fixed effects. The corrected df of those results are not valid.
+
+**Limitation**: the df used here (`dof[1]`) are the ones `glmmrBase` gives for the intercept, not the number of parameters used by the model. When the variance between groups is close to zero, the residual df do not approach those of a GLM.
+
 From [Watson 2024](https://arxiv.org/abs/2303.12657): “The degrees of freedom correction is also given in Kenward and Roger (1997), which is the same degrees of freedom correction originally proposed by Satterthwaite (1946). The Kenward-Roger correction, though, can over-estimate the standard errors in very small samples in some cases. Kenward and Roger (2009) proposed an improved correction for covariance functions not linear in parameters (such as the autoregressive or exponential functions). The improved correction adds an additional adjustment factor. We have implemented these corrections in the package, which can returned directly from a Model object using the small_sample_correction() member function.”
 
 The function:
@@ -62,7 +66,12 @@ approximateDFpearson <- function(model, data, type=c("naive", "KR", "KR2", "sat"
     rdf <- df.residual(model) 
     } else{
     f1 <- glmmrBase::lme4_to_glmmr(formula(model), colnames(data))
-    mod <- glmmrBase::Model$new(f1, data=data, family=poisson())
+    # estimates of the fitted model: without them, glmmrBase uses random values
+    # (random intercept variance on the log scale; 1e-6 if it was estimated as zero)
+    variance <- max(as.numeric(lme4::VarCorr(model)[[1]]), 1e-6)
+    mod <- glmmrBase::Model$new(f1, data=data, family=poisson(),
+                                mean=as.numeric(lme4::fixef(model)),
+                                covariance=log(variance))
     rdf <- dim(data)[1]- mod$small_sample_correction(type)$dof[1]
     }
   
@@ -93,7 +102,7 @@ source(here("functions_others", "approximateDFpearson.R"))
 
 # Loading simulation outputs
 
-Simulations done in `8_glmm_approxiDFpearson.R`:
+Simulations done in `8_glmm_approxDFpearson.R`:
 
 Sim setting:
 ```{r, eval=F}
@@ -363,7 +372,7 @@ d.pois %>% filter(test != "Pear.stat.dispersion") %>%
   annotate("rect", xmin = 0, xmax = 1, ymin = 0.5, ymax = 1,
            alpha = .1,fill = "red")+
   geom_hline(yintercept = 1, linetype="dotted", col="gray")+
-  ggtitle("Poisson: dispersion statistics", subtitle = "100 sim") +
+  ggtitle("Poisson: dispersion statistics", subtitle = "1000 sim") +
   theme(panel.background = element_rect(color="black"),
         legend.position = "bottom") + 
   guides(color=guide_legend(nrow=2, byrow=TRUE))
@@ -464,9 +473,9 @@ ggplot(comb, aes(x=overdispersion, y=prop.sig, col=test, linetype=ngroups, shape
          linetype=guide_legend(nrow=2, byrow=TRUE),
          shape=guide_legend(nrow=2, byrow=TRUE)) +
   xlab("Overdispersion") + ylab("Power")+
-  scale_color_discrete(labels = c("conditional sim-based variance", 
-                                   "Pearson Chi-sq KR2", 
-                                   "param. bootstrap Pearson"))
+  scale_color_discrete(labels = c(dhaCO.p.val = "conditional sim-based variance", 
+                                   PearKR2.p = "Pearson Chi-sq KR2", 
+                                   refCO.p.val = "param. bootstrap Pearson"))
 ggsave(here("figures", "8_glmm_approxDF_power2.pdf"), width=8, height = 8)
 ```
 

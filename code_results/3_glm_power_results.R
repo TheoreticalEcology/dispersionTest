@@ -341,7 +341,7 @@ ggplot(aes(x=overdispersion, y=reldif_DHA_Ref, col=sampleSize)) +
   geom_point(size=2, shape=1) + geom_line()+
   facet_grid(~model)+
   ylab("Relative diff. Dispersion stats \n (Sim-based x nonparam. Pearson)")+
-  ylim(-0.4,0.2)+
+  ylim(-0.4,0.4)+
   geom_hline(yintercept = 0, linetype="dotted") +
   geom_text(data=small.text, aes(x=x, y=y, label = label, group=model, colour=""),
             colour="black", size=3.5)+

@@ -6,6 +6,7 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1006)
@@ -21,7 +22,7 @@ nRep = 1000
 ##### Binomial #####
 #################-##
 
-slope.bin <- list() # to resume a partial run: load(here("data","3a_glmBin_dispersionStat.Rdata"))
+slope.bin <- list()
 
 for (k in slope){
 
@@ -61,7 +62,7 @@ for (k in slope){
     }
 
     out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                         nRep=nRep, parallel = T, exportGlobal = T)
+                         nRep=nRep, parallel = ncores, exportGlobal = T)
     slope.bin[[length(slope.bin) + 1]] <- out
 
     names(slope.bin)[length(slope.bin)] <- k
@@ -76,7 +77,7 @@ for (k in slope){
 ################-##
 
 
-slope.pois <- list() # to resume a partial run: load(here("data","3a_glmPois_dispersionStat.Rdata"))
+slope.pois <- list()
 
 
 for (k in slope){
@@ -116,7 +117,7 @@ for (k in slope){
     }
 
     out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                         nRep=nRep, parallel = T, exportGlobal = T)
+                         nRep=nRep, parallel = ncores, exportGlobal = T)
     slope.pois[[length(slope.pois) + 1]] <- out
 
     names(slope.pois)[length(slope.pois)] <- k

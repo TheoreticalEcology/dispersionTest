@@ -6,6 +6,7 @@ library(DHARMa)
 library(lme4)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1017)
@@ -40,8 +41,10 @@ for(s in ngroups) {
                              randomEffectVariance = 1,
                              family = poisson())
       # model
-      fittedModel <-glmer(observedResponse ~ Environment1 + (1|group), 
-                          data = testData, family = poisson())
+      fittedModel <- try(glmer(observedResponse ~ Environment1 + (1|group), 
+                          data = testData, family = poisson()))
+      # NA if the model cannot be fitted (e.g. all observations are zero)
+      if (inherits(fittedModel, "try-error")) return(rep(NA, 12))
       #results
       out <- list()
 
@@ -77,7 +80,7 @@ for(s in ngroups) {
     }
 
     out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                         nRep = nRep, parallel = T, exportGlobal = T)
+                         nRep = nRep, parallel = ncores, exportGlobal = T)
     out.pois[[length(out.pois) + 1]] <- out
     names(out.pois)[length(out.pois)] <- paste(s, k, i, sep="_")
     # saving sim results

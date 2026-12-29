@@ -5,6 +5,7 @@
 library(DHARMa)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1016)
@@ -85,9 +86,11 @@ for(m in ngroups){
                                binomialTrials = 10,
                                family = binomial())
         # model
-        fittedModel <- glmer(cbind(observedResponse1, observedResponse0)  ~
+        fittedModel <- try(glmer(cbind(observedResponse1, observedResponse0)  ~
                                Environment1 + (1|group),
-                             data = testData, family = binomial())
+                             data = testData, family = binomial()))
+        # NA if the model cannot be fitted (e.g. all observations are zero)
+        if (inherits(fittedModel, "try-error")) return(rep(NA, 3))
         #results
         out <- list()
 
@@ -103,7 +106,7 @@ for(m in ngroups){
       }
 
       out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                           nRep = nRep, parallel = T, exportGlobal = T)
+                           nRep = nRep, parallel = ncores, exportGlobal = T)
       out.binA[[length(out.binA) + 1]] <- out
       names(out.binA)[length(out.binA)] <- paste(m, k, i, sep="_")
       # saving sim results
@@ -139,9 +142,11 @@ for(m in ngroups){
                                randomEffectVariance = 1,
                                family = poisson())
         # model
-        fittedModel <- glmer(observedResponse  ~ 
+        fittedModel <- try(glmer(observedResponse  ~ 
                                Environment1 + (1|group),
-                             data = testData, family = poisson()) 
+                             data = testData, family = poisson()))
+        # NA if the model cannot be fitted (e.g. all observations are zero)
+        if (inherits(fittedModel, "try-error")) return(rep(NA, 3))
         #results
         out <- list()
 
@@ -156,7 +161,7 @@ for(m in ngroups){
       }
 
       out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                           nRep=nRep, parallel = T, exportGlobal = T)
+                           nRep=nRep, parallel = ncores, exportGlobal = T)
       out.poisA[[length(out.poisA) + 1]] <- out
       names(out.poisA)[length(out.poisA)] <- paste(m, k, i, sep="_")
       # saving sim results

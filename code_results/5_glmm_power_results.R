@@ -221,7 +221,6 @@ d.bin %>% filter(test != "Pear.stat.dispersion") %>%
   scale_color_manual(values=col.tests[c(4,3,2)],
                      labels=c("conditional sim-based variance",
                               "unconditional sim-based variance",  
-                              "Chi-squared Pearson",
                               "param. bootstrap Pearson"))+
   facet_grid(sampleSize~intercept) +
   annotate("rect", xmin = 0, xmax = 1, ymin = 0.75, ymax = 1,

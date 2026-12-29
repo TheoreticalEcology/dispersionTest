@@ -6,6 +6,7 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1011)
@@ -49,9 +50,11 @@ for(m in ngroups){
                                binomialTrials = 10,
                                family = binomial())
         # model
-        fittedModel <- glmer(cbind(observedResponse1, observedResponse0)  ~
+        fittedModel <- try(glmer(cbind(observedResponse1, observedResponse0)  ~
                                Environment1 + (1|group),
-                             data = testData, family = binomial())
+                             data = testData, family = binomial()))
+        # NA if the model cannot be fitted (e.g. all observations are zero)
+        if (inherits(fittedModel, "try-error")) return(rep(NA, 8))
         #results
         out <- list()
         
@@ -81,7 +84,7 @@ for(m in ngroups){
       }
       
       out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
-                           nRep = nRep, parallel = T, exportGlobal = T)
+                           nRep = nRep, parallel = ncores, exportGlobal = T)
       out.bin[[length(out.bin) + 1]] <- out
       names(out.bin)[length(out.bin)] <- paste(m, k, i, sep="_")
       # saving sim results

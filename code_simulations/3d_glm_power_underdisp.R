@@ -6,6 +6,7 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 source(here("functions_others", "checkDHARMa.R")) # DHARMa version, see README
+source(here("functions_others", "setCores.R")) # number of cores (ncores)
 
 # one seed for the whole script: runBenchmarks() draws from it one seed per replicate
 set.seed(1005)
@@ -16,7 +17,7 @@ set.seed(1005)
 # The conditional mean is kept at family$linkinv(eta) in both cases.
 #   Poisson : Conway-Maxwell-Poisson (mean parametrisation), nu = 1/(1-u)
 #   Binomial: Conway-Maxwell-binomial (mean-matched),          nu = 1/(1-u)
-source(here("functions_others", "createData_underdispersion.R"))
+source(here("functions_others", "createData_ud.R"))
 
 # Note: all tests are run two-sided (DHARMa default, as in 3_glm_power.R).
 # One-sided p-values (alternative = "less") are stored as well (*.p.less),
@@ -90,11 +91,11 @@ for (k in sampleSize){
     }
 
     out <- runBenchmarks(calculateStatistics, controlValues = underdispersion,
-                         nRep = 1000, parallel = T, exportGlobal = T)
+                         nRep = 1000, parallel = ncores, exportGlobal = T)
     out.bin[[paste(i, k, sep = "_")]] <- out
     # saving at each step, so that an error does not lose the finished ones
     save(out.bin, sampleSize, intercept, underdispersion, dharma.version,
-         file = here("data", "3_glmBin_power_underdisp.Rdata"))
+         file = here("data", "3d_glmBin_power_underdisp.Rdata"))
   }
 }
 
@@ -164,10 +165,10 @@ for (k in sampleSize){
     }
 
     out <- runBenchmarks(calculateStatistics, controlValues = underdispersion,
-                         nRep = 1000, parallel = T, exportGlobal = T)
+                         nRep = 1000, parallel = ncores, exportGlobal = T)
     out.pois[[paste(i, k, sep = "_")]] <- out
     # saving at each step, so that an error does not lose the finished ones
     save(out.pois, sampleSize, intercept, underdispersion, dharma.version,
-         file = here("data", "3_glmPois_power_underdisp.Rdata"))
+         file = here("data", "3d_glmPois_power_underdisp.Rdata"))
   }
 }
