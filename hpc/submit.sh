@@ -42,7 +42,7 @@ job() {
   # job names: start with a letter, at most 15 characters
   local name=s$(basename "${script%.*}" | sed -E 's/glmm?_//; s/power_//' | cut -c1-14)
   local cmd=(qsub -q $QUEUE -N "$name" -l "nodes=1:ppn=$ppn,mem=$mem,walltime=$walltime"
-             -j oe -o "$PWD/hpc/logs/$name.pbs.log" -v "SCRIPT=$script,CONDA_PREFIX=$CONDA_PREFIX"
+             -j oe -o "$PWD/hpc/logs/$name.pbs.log" -v "SCRIPT=$script,R_ENV_DIR=$CONDA_PREFIX"
              "$@" hpc/run_script.pbs)
   if [ -n "$DRYRUN" ]; then echo "${cmd[@]}"; JOBID="ID_$name"
   else JOBID=$("${cmd[@]}") || { echo "qsub failed for $script. The jobs above ARE submitted: submit only the missing ones."; exit 1; }
@@ -58,7 +58,9 @@ sim() {
   SIM_JOBS=$SIM_JOBS:$JOBID
 }
 
-case "$SELECTED" in *" pilot "*) job hpc/pilot.R $PPN $MB_LARGE 04:00:00 ;; esac
+case "$SELECTED" in *" pilot "*) 
+  # queue for short jobs (at most 1 hour), starts earlier than hartig
+  QUEUE=express job hpc/pilot.R 16 $MB_LARGE 01:00:00 ;; esac
 
 # Scripts with little work per runBenchmarks() call use fewer cores: with many cores,
 # most of the time would be the start of the R workers (Athene asks for 95 % CPU use).

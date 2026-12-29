@@ -2,11 +2,13 @@
 #PBS -S /bin/bash
 # Runs ONE script of the repository as a PBS job on Athene.
 # Not submitted directly: hpc/submit.sh calls it and sets the queue, cores,
-# memory, walltime and the variables SCRIPT and CONDA_PREFIX.
+# memory, walltime and the variables SCRIPT and R_ENV_DIR (conda environment).
 
 cd "$PBS_O_WORKDIR" || exit 1          # root of the repository
 
-export PATH="$CONDA_PREFIX/bin:$PATH"  # R of the conda environment active at submission
+# R of the conda environment active at submission. Not CONDA_PREFIX: the start files of
+# the shell can activate (base) at the start of the job and change it.
+export PATH="$R_ENV_DIR/bin:$PATH"
 export LANG=en_US.UTF-8                # special characters in the figures
 
 # cores reserved for this job, read by functions_others/setCores.R
@@ -20,6 +22,8 @@ export R_PARALLEL_PORT=$((11000 + ${PBS_JOBID%%[!0-9]*} % 1000))
 LOG=hpc/logs/$(basename "$SCRIPT").Rout
 
 echo "$SCRIPT | job $PBS_JOBID | $(hostname) | $NCORES cores | $(date)" > "$LOG"
+echo "R: $(command -v Rscript) | conda environment: $R_ENV_DIR" >> "$LOG"
+if [ ! -x "$R_ENV_DIR/bin/Rscript" ]; then echo "no R in the conda environment" >> "$LOG"; exit 1; fi
 case "$SCRIPT" in
   *.sh) bash "$SCRIPT"    >> "$LOG" 2>&1 ;;
   *)    Rscript "$SCRIPT" >> "$LOG" 2>&1 ;;
