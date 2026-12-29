@@ -51,6 +51,8 @@ remotes::install_github("florianhartig/DHARMa/DHARMa", ref = "c25c5ad", upgrade 
 remotes::install_version("glmmrBase", "1.4.3", upgrade = "never", repos = "https://cloud.r-project.org")
 ```
 
+If you have a file `~/.R/Makevars` made for another environment, write `R_MAKEVARS_USER=/dev/null R` instead of `R`, so that the packages are compiled with the compiler of this environment.
+
 Check the nodes of the queue, their cores, and what is free now:
 
 ```bash
@@ -62,7 +64,7 @@ liar
 
 In December 2026, `hartig` had 11 nodes with 24 cores and 126 GB each (264 cores). `PPN` in `submit.sh` (cores per job, now 24) must not be larger than the cores of one node: all workers of a job have to be on the same node, so more than one node per job does not help.
 
-All simulation jobs together ask for 347 cores and 258 GB, more than the queue has. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue, so check first who else is using it. To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
+All simulation jobs together ask for 347 cores and 258 GB, more than the queue has. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue. The nodes are shared with the queues `serial` and `common`, so jobs may also wait for jobs of other groups: `pbstop` shows all jobs on the nodes (`qstat` shows only your own). To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
 
 ## 2. Submit
 

@@ -46,6 +46,7 @@ job() {
              "$@" hpc/run_script.pbs)
   if [ -n "$DRYRUN" ]; then echo "${cmd[@]}"; JOBID="ID_$name"
   else JOBID=$("${cmd[@]}") || { echo "qsub failed for $script. The jobs above ARE submitted: submit only the missing ones."; exit 1; }
+       JOBID=$(echo "$JOBID" | tail -n 1)   # last line only: qsub of Athene also prints a message
        echo "$JOBID  $script"
        sleep 3; fi                     # rule of Athene: wait between qsubs
 }
