@@ -48,10 +48,16 @@ job() {
   local script=$1 ppn=$2 mem=$((($2 + 1) * $3))mb walltime=$4; shift 4
   # job names: start with a letter, at most 15 characters
   local name=s$(basename "${script%.*}" | sed -E 's/glmm?_//; s/power_//' | cut -c1-14)
-  local cmd=(qsub -q $QUEUE -N "$name" -l "nodes=1:ppn=$ppn,mem=$mem,walltime=$walltime"
+  # run_script.pbs with the resources: the queue serial needs them inside the script
+  local pbs=hpc/logs/$name.pbs
+  { echo "#!/bin/bash"
+    echo "#PBS -l nodes=1:ppn=$ppn"
+    echo "#PBS -l mem=$mem,walltime=$walltime"
+    tail -n +2 hpc/run_script.pbs; } > "$pbs"
+  local cmd=(qsub -q $QUEUE -N "$name"
              -j oe -o "$PWD/hpc/logs/$name.pbs.log" -v "SCRIPT=$script,R_ENV_DIR=$CONDA_PREFIX"
-             "$@" hpc/run_script.pbs)
-  if [ -n "$DRYRUN" ]; then echo "${cmd[@]}"; JOBID="ID_$name"
+             "$@" "$pbs")
+  if [ -n "$DRYRUN" ]; then grep "#PBS -l" "$pbs"; echo "${cmd[@]}"; JOBID="ID_$name"
   else JOBID=$("${cmd[@]}") || { echo "qsub failed for $script. The jobs above ARE submitted: submit only the missing ones."; exit 1; }
        JOBID=$(echo "$JOBID" | tail -n 1)   # last line only: qsub of Athene also prints a message
        echo "$JOBID  $script"
