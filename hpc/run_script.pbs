@@ -26,4 +26,6 @@ case "$SCRIPT" in
 esac
 STATUS=$?
 echo "finished with status $STATUS | $(date)" >> "$LOG"
+# used and requested time and memory (Athene asks for 95 % of the CPU, 80 % of the memory)
+qstat -f "$PBS_JOBID" | grep -E "resources_used|Resource_List" >> "$LOG"
 exit $STATUS                           # not 0 = error: the results job will not start

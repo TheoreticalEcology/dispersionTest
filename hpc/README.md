@@ -6,10 +6,24 @@ One job per simulation script, each on one node, with the R workers running in p
 |---|---|
 | `submit.sh` | submits the jobs; **cores, memory and time of every script are set here** |
 | `run_script.pbs` | the PBS job, the same for all scripts |
+| `pilot.R` | test job: runs `check_setup.R` and measures memory and time of the most expensive simulations |
 | `check_setup.R` | tests packages, DHARMa version, pandoc and a small parallel run |
 | `check_results.R` | shows which simulations are complete and their DHARMa version |
 | `run_results.sh` | runs all scripts of `code_results` in the right order |
 | `logs/` | output of R (`<script>.Rout`) and of PBS (`<job name>.pbs.log`) |
+
+## Rules of Athene (login message)
+
+| Rule | Here |
+|---|---|
+| jobs use at least 95 % of the CPU | scripts with short `runBenchmarks()` calls get only 4 - 8 cores |
+| jobs use at least 80 % of the memory | `MB_LARGE` and `MB_SMALL` in `submit.sh`, to be set with the pilot job |
+| jobs run at least 15 minutes | the test job is a pilot with real simulations |
+| wait some seconds between `qsub`s | `submit.sh` waits 3 s after each job. The same for `qstat`: do not call it in a loop |
+| nothing else than editing, compiling and submitting on `athene1` | never run simulations or results there. `check_results.R` only reads the data files (about a minute) |
+| no parallel jobs with a lot of reading and writing | a script writes one file, only after each parameter combination |
+
+Jobs that use less than requested reduce the number of jobs we can run later.
 
 ## 1. Prepare (only once)
 
@@ -24,7 +38,7 @@ git checkout restructure-hpc
 Install the packages in the conda environment `r_env`. The results `6`, `7` and `8` (`.Rmd`) also need pandoc:
 
 ```bash
-conda activate r_env
+conda activate r_env     # after login, (base) is active
 conda install -c conda-forge pandoc
 R
 ```
@@ -34,22 +48,29 @@ install.packages(c("remotes", "lme4", "tidyverse", "here", "glmmrBase", "ggbeesw
 remotes::install_github("florianhartig/DHARMa/DHARMa", ref = "c25c5ad")
 ```
 
-Check the cores of the nodes of the queue (`np`), and how many are in use (`jobs`):
+Check the nodes of the queue, their cores, and what is free now:
 
 ```bash
-qparams hartig
-pbsnodes -a
+athinv hartig
+liar
 ```
 
-`PPN` in `submit.sh` (cores per job, now 24) must not be larger than the cores (`np`) of one node. All workers of a job have to be on the same node, so more than one node per job does not help.
+(if the output is not clear: `athinv --help`, or `np` in `pbsnodes -a`)
 
-If all jobs run at the same time, they use 416 cores and 400 GB (17 jobs with 24 cores, one with 8). Ask the group how much of the queue you can use. To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
+In December 2026, `hartig` had 11 nodes with 24 cores and 126 GB each (264 cores). `PPN` in `submit.sh` (cores per job, now 24) must not be larger than the cores of one node: all workers of a job have to be on the same node, so more than one node per job does not help.
+
+All simulation jobs together ask for 347 cores and 258 GB, more than the queue has. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue, so check first who else is using it. To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
 
 ## 2. Submit
 
 ```bash
 conda activate r_env
-bash hpc/submit.sh check_setup     # wait for it and read hpc/logs/check_setup.R.Rout
+bash hpc/submit.sh pilot           # wait for it and read hpc/logs/pilot.R.Rout
+```
+
+The pilot prints values for `MB_LARGE` and `MB_SMALL`: write them in `submit.sh`. The last lines show the used and the requested memory and time (PBS updates them with some delay). Then:
+
+```bash
 DRYRUN=1 bash hpc/submit.sh all    # shows the jobs without submitting
 bash hpc/submit.sh all
 ```
@@ -63,9 +84,12 @@ qstat                              # my jobs
 tail hpc/logs/3_glm_power.R.Rout   # output of one script
 Rscript hpc/check_results.R        # parameter combinations finished so far
 jobeff <job number>                # used vs. requested cores and memory
+showstart                          # when waiting jobs will start
 ```
 
-If `jobeff` shows that a job uses much less memory than requested, change it in `submit.sh` for the next jobs, or with `qalter -l mem=16gb <job number>`.
+Look at `jobeff` of each job after the first hour.
+
+If `jobeff` shows that a job uses much less memory than requested, change it in `submit.sh` for the next jobs, or with `qalter -l mem=12000mb <job number>`.
 
 If a simulation fails, the results job does not start (delete it with `qdel` if it is still in the queue). Read the end of the `.Rout` file:
 
@@ -87,9 +111,11 @@ A script always starts from the beginning. With the same seed it gives the same 
 
 ## Resources: where the numbers come from
 
-Queue `hartig` (`qparams`): at most 12 nodes, 1500 GB of memory and 672 h per job, and 144 jobs per user in the queue.
+Queue `hartig` (`qparams`): at most 672 h per job, and 144 jobs per user in the queue.
 
-**Memory.** Each worker is a separate R process, so memory = (cores + 1) x memory per worker. One worker used at most 1.1 GB with n = 10000 (scripts 2 and 3) and 0.5 GB in the other scripts (measured on a Mac with DHARMa 0.6.0). In script 1 the workers also receive all previous simulations (160 MB at the end). If you change `PPN`, change the memory in proportion.
+**Memory.** Each worker is a separate R process, so memory = (cores + 1) x memory per process; `submit.sh` calculates it. One worker used at most 1.1 GB with n = 10000 (`MB_LARGE`) and 0.5 GB in the other scripts (`MB_SMALL`), measured on a Mac with DHARMa 0.6.0. The pilot job measures it on Athene.
+
+**Cores.** Each `runBenchmarks()` call starts new R workers, which takes some seconds (3 s with 4 cores on a Mac). This time is lost, so scripts with many short calls (`1`, `3b`, `6`, `7`) get fewer cores.
 
 **Time.** Estimated from the times saved in the previous results and from one replicate measured with DHARMa 0.6.0 on a Mac (about 22 s for a GLMM with n = 1000, almost all in the refit):
 

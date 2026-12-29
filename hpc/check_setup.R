@@ -1,5 +1,5 @@
 # Checks if everything needed for the simulations and results is installed, and
-# if runBenchmarks() works in parallel. Run as a job: bash hpc/submit.sh check_setup
+# if runBenchmarks() works in parallel. On Athene it is the first part of the pilot job.
 
 packages <- c("DHARMa", "lme4", "tidyverse", "here", "glmmrBase", # simulations
               "ggbeeswarm", "cowplot", "patchwork",               # figures
