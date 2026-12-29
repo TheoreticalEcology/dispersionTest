@@ -3,7 +3,7 @@
 # Dez 26
 
 # Runtime of the dispersion tests in GLMs and GLMMs. The runtimes are measured in the
-# power simulations (columns *.time, in seconds): 3_glm_power.R and 5_glmm_power_*.R
+# power simulations (columns *.time, in seconds): 3_glm_power.R and 5_glmm_power_bin.R, _pois.R
 #   Pearson chi-squared: one call of the test (mean of 100 calls)
 #   simulation-based and bootstrap tests: simulateResiduals() + the test
 # The time to fit the model is not included.

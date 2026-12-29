@@ -21,12 +21,12 @@ All data were simulated with `DHARMa::createData()` (scripts 3c and 3d: `createD
 | 3d_glm_power_underdisp | Power, underdispersion | GLM | Poisson (Conway-Maxwell-Poisson data) | – | −1.5, 0, 1.5, 3 | 1 | 10, 50, 100, 200, 500, 1000 | u = 0–0.9 (10) ⁽ᵈ⁾ | – | Pearson χ²; DHARMa sim-based; DHARMa refit (two-sided and less) | 240 | 1,000 | 240,000 |
 | 4_glmm_pearsonChisq | Pearson χ² in GLMMs (two-sided and greater) | GLMM | Binomial | 10 | 0 | 1 | 1000 | 0–1 (11) | 10, 20, 50, 100 | Pearson χ² (two-sided, greater) | 44 | **10,000** ⁽ᵇ⁾ | 440,000 |
 | 4_glmm_pearsonChisq | Pearson χ² in GLMMs (two-sided and greater) | GLMM | Poisson | – | 0 | 1 | 1000 | 0–1 (11) | 10, 20, 50, 100 | Pearson χ² (two-sided, greater) | 44 | **10,000** ⁽ᵇ⁾ | 440,000 |
-| 5_glmm_power_bin_10 | Type I error and power | GLMM | Binomial | 10 | −3, −1.5, 0, 1.5, 3 | 1 | 50, 100, 200, 500, 1000 | 0–1 (11) | 10 | Pearson χ²; DHARMa uncond.; DHARMa cond.; DHARMa refit cond. | 275 | 1,000 | 275,000 |
-| 5_glmm_power_bin_50 | Type I error and power | GLMM | Binomial | 10 | −3, −1.5, 0, 1.5, 3 | 1 | 100, 200, 500, 1000 | 0–1 (11) | 50 | same as above | 220 | 1,000 | 220,000 |
-| 5_glmm_power_bin_100 | Type I error and power | GLMM | Binomial | 10 | −3, −1.5, 0, 1.5, 3 | 1 | 200, 500, 1000 | 0–1 (11) | 100 | same as above | 165 | 1,000 | 165,000 |
-| 5_glmm_power_pois_10 | Type I error and power | GLMM | Poisson | – | −1.5, 0, 1.5, 3 | 1 | 50, 100, 200, 500, 1000 | 0–1 (11) | 10 | same as above | 220 | 1,000 | 220,000 |
-| 5_glmm_power_pois_50 | Type I error and power | GLMM | Poisson | – | −3, −1.5, 0, 1.5, 3 | 1 | 100, 200, 500, 1000 | 0–1 (11) | 50 | same as above | 220 | 1,000 | 220,000 |
-| 5_glmm_power_pois_100 | Type I error and power | GLMM | Poisson | – | −3, −1.5, 0, 1.5, 3 | 1 | 200, 500, 1000 | 0–1 (11) | 100 | same as above | 165 | 1,000 | 165,000 |
+| 5_glmm_power_bin | Type I error and power | GLMM | Binomial | 10 | −3, −1.5, 0, 1.5, 3 | 1 | 50, 100, 200, 500, 1000 | 0–1 (11) | 10 | Pearson χ²; DHARMa uncond.; DHARMa cond.; DHARMa refit cond. | 275 | 1,000 | 275,000 |
+| 5_glmm_power_bin | Type I error and power | GLMM | Binomial | 10 | −3, −1.5, 0, 1.5, 3 | 1 | 100, 200, 500, 1000 | 0–1 (11) | 50 | same as above | 220 | 1,000 | 220,000 |
+| 5_glmm_power_bin | Type I error and power | GLMM | Binomial | 10 | −3, −1.5, 0, 1.5, 3 | 1 | 200, 500, 1000 | 0–1 (11) | 100 | same as above | 165 | 1,000 | 165,000 |
+| 5_glmm_power_pois | Type I error and power | GLMM | Poisson | – | −1.5, 0, 1.5, 3 | 1 | 50, 100, 200, 500, 1000 | 0–1 (11) | 10 | same as above | 220 | 1,000 | 220,000 |
+| 5_glmm_power_pois | Type I error and power | GLMM | Poisson | – | −3, −1.5, 0, 1.5, 3 | 1 | 100, 200, 500, 1000 | 0–1 (11) | 50 | same as above | 220 | 1,000 | 220,000 |
+| 5_glmm_power_pois | Type I error and power | GLMM | Poisson | – | −3, −1.5, 0, 1.5, 3 | 1 | 200, 500, 1000 | 0–1 (11) | 100 | same as above | 165 | 1,000 | 165,000 |
 | 6_alternative_DHARMa | Alternative DHARMa test vs. number of DHARMa simulations (nSim = 50, 250, 1000) | GLM | Binomial | 10 | −1.5, 0, 1.5 | 1 | 100, 1000 | 0–1 (11) | – | Pearson χ²; DHARMa sim-based; alternative (approx. Pearson) | 198 | 1,000 | 198,000 |
 | 6_alternative_DHARMa | Alternative DHARMa test vs. number of DHARMa simulations (nSim = 50, 250, 1000) | GLM | Poisson | – | −1.5, 0, 1.5 | 1 | 100, 1000 | 0–1 (11) | – | Pearson χ²; DHARMa sim-based; alternative (approx. Pearson) | 198 | 1,000 | 198,000 |
 | 7_alternative_DHARma_glmm_power | Power of alternative DHARMa test (conditional) | GLMM | Binomial | 10 | −1.5, 0, 1.5 | 1 | 20, 50, 100, 200, 500, 1000 | 0–1 (11) | 10 | Alternative (approx. Pearson) | 198 | 1,000 | 198,000 |

@@ -1,6 +1,6 @@
 # Running everything on Athene (PBS)
 
-One job per simulation script, each on one node, with the R workers running in parallel inside the job. The jobs are independent, so PBS runs as many at the same time as there are free cores. A last job makes all results and figures when all simulations have finished.
+One job per simulation script, except `5_glmm_power_bin` and `5_glmm_power_pois`: these are job arrays, with one job per scenario (parameter combination: 60 binomial, 55 Poisson). Each job runs on one node, with the R workers running in parallel inside the job. The jobs are independent, so PBS runs as many at the same time as there are free cores. A last job makes all results and figures when all simulations have finished.
 
 | File | What it does |
 |---|---|
@@ -8,9 +8,10 @@ One job per simulation script, each on one node, with the R workers running in p
 | `run_script.pbs` | the PBS job, the same for all scripts |
 | `pilot.R` | test job: runs `check_setup.R` and measures memory and time of the most expensive simulations |
 | `check_setup.R` | tests packages, DHARMa version, pandoc and a small parallel run |
+| `combine_5_glmm_power.R` | joins the scenarios of `5_glmm_power_*`, saved in `data/5_glmm_power/`, in the files used by `code_results` |
 | `check_results.R` | shows which simulations are complete and their DHARMa version |
 | `run_results.sh` | runs all scripts of `code_results` in the right order |
-| `logs/` | output of R (`<script>.Rout`) and of PBS (`<job name>.pbs.log`) |
+| `logs/` | output of R (`<script>.Rout`, `<script>.<scenario>.Rout` in the job arrays) and of PBS (`<job name>.pbs.log`) |
 
 ## Rules of Athene (login message)
 
@@ -64,7 +65,7 @@ liar
 
 In December 2026, `hartig` had 11 nodes with 24 cores and 126 GB each (264 cores). `PPN` in `submit.sh` (cores per job, now 24) must not be larger than the cores of one node: all workers of a job have to be on the same node, so more than one node per job does not help.
 
-All simulation jobs together ask for 340 cores and 170 GB, more than the queue has. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue. The nodes are shared with the queues `serial` and `common`, so jobs may also wait for jobs of other groups: `pbstop` shows all jobs on the nodes (`qstat` shows only your own). To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
+The jobs in `hartig` together ask for 676 cores, more than the queue has: 60 scenarios of `5_glmm_power_bin` with 8 cores (480 cores) and the other scripts (196 cores). The 55 scenarios of `5_glmm_power_pois` (440 cores) go to the public queue `serial` (at most 168 h per job), which also has other nodes. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue. The nodes are shared with the queues `serial` and `common`, so jobs may also wait for jobs of other groups: `pbstop` shows all jobs on the nodes (`qstat` shows only your own). To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
 
 ## 2. Submit
 
@@ -86,6 +87,7 @@ Do not submit a script that is already running: both jobs would write the same f
 
 ```bash
 qstat                              # my jobs
+qstat -t                           # the same, with each scenario of the job arrays
 tail hpc/logs/3_glm_power.R.Rout   # output of one script
 Rscript hpc/check_results.R        # parameter combinations finished so far
 jobeff <job number>                # used vs. requested cores and memory
@@ -104,11 +106,12 @@ If a simulation fails, the results job does not start (delete it with `qdel` if 
 Then submit again only what is missing:
 
 ```bash
-bash hpc/submit.sh 5_glmm_power_bin_10
-bash hpc/submit.sh results         # when all simulations are complete
+bash hpc/submit.sh 3_glm_power
+TASKS=3,17 bash hpc/submit.sh 5_glmm_power_bin   # scenarios missing in check_results.R
+bash hpc/submit.sh results                       # when all simulations are complete
 ```
 
-A script always starts from the beginning. With the same seed it gives the same results again.
+A script always starts from the beginning, and with the same seed it gives the same results again. Exception: `5_glmm_power_*` skip the scenarios already in `data/5_glmm_power/`. To run them again (e.g. with another DHARMa version), delete the files first.
 
 ## 4. Finish
 
@@ -124,12 +127,12 @@ Queue `hartig` (`qparams`): at most 672 h per job, and 144 jobs per user in the 
 
 **Time.** Estimated from the times saved in the previous results, and corrected with the pilot job: Athene (a node with 16 cores) needed 82 s for a GLMM with n = 1000 and 16 s for a GLM with n = 10000, 3.7 and 2.6 times more than a Mac.
 
-| Scripts | Core hours (approx.) | Hours with 24 cores |
+| Scripts | Core hours (approx.) | Hours per job |
 |---|---|---|
-| `5_glmm_power_*` | 2500 - 3200 each, 17000 in total | 110 - 140 |
-| `3_glm_power` | 700 | 30 |
-| `2_glm_type1` | 500 | 20 |
-| `3c`, `3d`, `8` | 100 - 300 each | 5 - 12 |
+| `5_glmm_power_*` | 60 - 250 per scenario, 17000 in total | 8 - 33 (8 cores) |
+| `3_glm_power` | 700 | 30 (24 cores) |
+| `2_glm_type1` | 500 | 20 (24 cores) |
+| `3c`, `3d`, `8` | 100 - 300 each | 5 - 12 (24 cores) |
 | others | less than 110 each | few, up to 14 with 8 cores |
 
 **Runtime of the tests.** `3_glm_power` and `5_glmm_power_*` also measure the runtime of each test. They are separate jobs, so the runtimes of different scripts are only comparable if the nodes have the same CPU: the CPU and the number of cores are saved with the results (`run.info`), and `code_results/5_runtime_results.R` warns if they differ.

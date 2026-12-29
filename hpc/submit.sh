@@ -7,6 +7,7 @@
 #
 #   bash hpc/submit.sh 3_glm_power 8_glmm_approxDFpearson   # only these scripts
 #   bash hpc/submit.sh results                              # only the results
+#   TASKS=3,17 bash hpc/submit.sh 5_glmm_power_bin        # only these scenarios
 #   DRYRUN=1 bash hpc/submit.sh all                         # only show the jobs
 
 QUEUE=hartig
@@ -19,7 +20,7 @@ MB_RESULTS=1500 # results job (needs about 2 GB in total)
 
 cd "$(dirname "$0")/.." || exit 1      # root of the repository
 
-if [ $# -eq 0 ]; then sed -n '2,10p' hpc/submit.sh; exit 1; fi
+if [ $# -eq 0 ]; then sed -n '2,11p' hpc/submit.sh; exit 1; fi
 if [ -z "$DRYRUN" ] && [ ! -x "$CONDA_PREFIX/bin/Rscript" ]; then
   echo "Rscript not found in the conda environment. First: conda activate dispersionTest"; exit 1
 fi
@@ -27,6 +28,11 @@ if [ -z "$DRYRUN" ] && [ "$CONDA_DEFAULT_ENV" = base ]; then   # (base) is activ
   echo "The active environment is (base). First: conda activate dispersionTest"; exit 1
 fi
 
+if [ -n "$TASKS" ]; then
+  case "$*" in 5_glmm_power_bin|5_glmm_power_pois) ;;
+    *) echo "TASKS works only with 5_glmm_power_bin or 5_glmm_power_pois, one at a time"; exit 1 ;;
+  esac
+fi
 for name in "$@"; do
   case $name in pilot|all|results) ;;
     *) if [ ! -f "code_simulations/$name.R" ]; then echo "No script code_simulations/$name.R"; exit 1; fi ;;
@@ -35,6 +41,7 @@ done
 
 SELECTED=" $* "
 SIM_JOBS=""   # job IDs of the simulations, the results wait for them
+ARRAY_JOBS="" # the same for the job arrays
 
 # job <script> <cores> <MB per process> <walltime> [other options of qsub]
 job() {
@@ -74,18 +81,26 @@ sim 3b_glmBin_ntrials                 8      $MB_SMALL  48:00:00
 sim 3c_glm_power_NB_betabin           $PPN   $MB_SMALL  48:00:00
 sim 3d_glm_power_underdisp            $PPN   $MB_SMALL  48:00:00
 sim 4_glmm_pearsonChisq               $PPN   $MB_SMALL  48:00:00
-sim 5_glmm_power_bin_10               $PPN   $MB_SMALL 360:00:00
-sim 5_glmm_power_bin_50               $PPN   $MB_SMALL 360:00:00
-sim 5_glmm_power_bin_100              $PPN   $MB_SMALL 360:00:00
-sim 5_glmm_power_pois_10              $PPN   $MB_SMALL 360:00:00
-sim 5_glmm_power_pois_50              $PPN   $MB_SMALL 360:00:00
-sim 5_glmm_power_pois_100             $PPN   $MB_SMALL 360:00:00
 sim 6_alternative_DHARMa              8      $MB_SMALL  48:00:00
 sim 7_alternative_DHARma_glmm_power   8      $MB_SMALL  48:00:00
 sim 8_glmm_approxDFpearson            $PPN   600        48:00:00   # glmmrBase
 
+# GLMM power: a job array, one job per scenario (combination of parameters), number in TASK
+# arr <simulation script> <queue> <scenarios> <cores> <MB per process> <walltime>
+arr() {
+  case "$SELECTED" in *" $1 "*|*" all "*) ;; *) return ;; esac
+  QUEUE=$2 job "code_simulations/$1.R" "$4" "$5" "$6" -t "${TASKS:-$3}"
+  ARRAY_JOBS=$ARRAY_JOBS:$JOBID
+}
+#   script             queue   scenarios  cores  MB/proc.  walltime
+arr 5_glmm_power_bin   hartig  1-60       8      $MB_SMALL 96:00:00
+arr 5_glmm_power_pois  serial  1-55       8      $MB_SMALL 96:00:00
+
 # results: start only when all simulations submitted above finished without error
 case "$SELECTED" in *" results "*|*" all "*)
-  if [ -n "$SIM_JOBS" ]; then job hpc/run_results.sh 1 $MB_RESULTS 24:00:00 -W "depend=afterok$SIM_JOBS"
+  DEPEND=""
+  if [ -n "$SIM_JOBS" ]; then DEPEND="afterok$SIM_JOBS"; fi
+  if [ -n "$ARRAY_JOBS" ]; then DEPEND="${DEPEND:+$DEPEND,}afterokarray$ARRAY_JOBS"; fi
+  if [ -n "$DEPEND" ]; then job hpc/run_results.sh 1 $MB_RESULTS 24:00:00 -W "depend=$DEPEND"
   else job hpc/run_results.sh 1 $MB_RESULTS 24:00:00; fi ;;
 esac

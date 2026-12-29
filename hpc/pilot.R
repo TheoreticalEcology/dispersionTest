@@ -27,7 +27,7 @@ glmLarge <- function() {
     MB = peakMemory(), worker = Sys.getpid())
 }
 
-# GLMM with n = 1000, as in 5_glmm_power_bin_10.R
+# GLMM with n = 1000, as in 5_glmm_power_bin.R
 glmmSmall <- function() {
   start <- Sys.time()
   testData <- createData(sampleSize = 1000, intercept = 0, numGroups = 10,

@@ -3,6 +3,9 @@
 # repository. On Athene: bash hpc/submit.sh results
 # On your computer:      bash hpc/run_results.sh
 
+# joins the scenarios of the GLMM power simulations, stops here if some are missing
+Rscript hpc/combine_5_glmm_power.R || exit 1
+
 # stops here if simulations are missing, incomplete or from another DHARMa version
 Rscript hpc/check_results.R || exit 1
 

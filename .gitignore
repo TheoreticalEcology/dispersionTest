@@ -15,3 +15,6 @@ docs/index2.Rmd
 docs/index2_files/*
 
 dispersionTest.Rproj
+
+# scenarios of 5_glmm_power, joined in data/5_glmm*_power_*.Rdata
+data/5_glmm_power/

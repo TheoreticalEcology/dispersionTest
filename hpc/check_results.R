@@ -5,6 +5,18 @@
 
 library(here)
 
+# GLMM power: scenarios finished so far (hpc/combine_5_glmm_power.R joins them at the end)
+files <- list.files(here("data", "5_glmm_power"), pattern = "rds$")
+if (length(files) > 0) {
+  for (dist in c("binomial", "poisson")) {
+    all <- 1:ifelse(dist == "binomial", 60, 55)
+    done <- as.numeric(sapply(strsplit(files[startsWith(files, dist)], "_"), `[`, 2))
+    cat("5_glmm_power,", dist, ":", length(done), "of", length(all), "scenarios. Missing:",
+        paste(setdiff(all, done), collapse = ","), "\n")
+  }
+  cat("\n")
+}
+
 # file, object with the results, number of elements (parameter combinations)
 expected <- read.table(header = TRUE, text = "
 file                              object          n

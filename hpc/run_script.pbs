@@ -15,11 +15,13 @@ export LANG=en_US.UTF-8                # special characters in the figures
 export NCORES=${PBS_NUM_PPN:-$(wc -l < "$PBS_NODEFILE")}
 # each R worker uses one core only (no extra threads of the linear algebra library)
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-# different port for each job, so that two jobs on the same node do not collide
-export R_PARALLEL_PORT=$((11000 + ${PBS_JOBID%%[!0-9]*} % 1000))
+# number of the scenario in a job array (5_glmm_power_*), empty in the other jobs
+export TASK=$PBS_ARRAYID
+# different port for each job (and scenario), so that two jobs on the same node do not collide
+export R_PARALLEL_PORT=$((11000 + (${PBS_JOBID%%[!0-9]*} * 131 + ${TASK:-0}) % 20000))
 
 # output of R, can be read while the job is running
-LOG=hpc/logs/$(basename "$SCRIPT").Rout
+LOG=hpc/logs/$(basename "$SCRIPT")${TASK:+.$TASK}.Rout
 
 echo "$SCRIPT | job $PBS_JOBID | $(hostname) | $NCORES cores | $(date)" > "$LOG"
 echo "R: $(command -v Rscript) | conda environment: $R_ENV_DIR" >> "$LOG"
