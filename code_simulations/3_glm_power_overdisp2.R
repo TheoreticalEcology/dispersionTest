@@ -7,6 +7,10 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1004)
+
 # createData_ud(): DHARMa::createData() extended with the arguments
 #   phi >= 1             -> Var(y|eta) = phi * nominal variance (exact)
 #   overdispersionModel  -> "NB" (Poisson) or "betabinomial" (binomial)
@@ -98,7 +102,7 @@ for (k in sampleSize){
       return(unlist(out))
     }
 
-    out <- runBenchmarks(calculateStatistics, controlValues = phi,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = phi,
                          nRep = 1000, parallel = ncores, exportGlobal = T)
     out.bin[[length(out.bin) + 1]] <- out
   }
@@ -175,7 +179,7 @@ for (k in sampleSize){
       return(unlist(out))
     }
 
-    out <- runBenchmarks(calculateStatistics, controlValues = phi,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = phi,
                          nRep = 1000, parallel = ncores, exportGlobal = T)
     out.pois[[length(out.pois) + 1]] <- out
   }

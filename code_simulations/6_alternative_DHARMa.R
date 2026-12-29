@@ -5,6 +5,10 @@
 library(DHARMa)
 library(here)
 
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1015)
+
 # testing the diff alternatives for DHARMa disp test
 
 sampleSize <- c(100,1000)
@@ -44,7 +48,8 @@ getApproximatePearson <- function(simulationOutput, alternative = c("two.sided",
   out$noSimVar = noSimVar
   out$expectedSD = expectedSD
   out$resPA = simulationOutput$fittedResiduals / expectedSD # doesn't make sense for binomial
-} 
+  return(out)
+}
 
 
 # poisson
@@ -100,7 +105,7 @@ getApproximatePearson <- function(simulationOutput, alternative = c("two.sided",
 #       return(unlist(out))
 #     }
 # 
-#     out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+#     out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
 #                          nRep = nRep, parallel = T, exportGlobal = T)
 #     out.pois[[length(out.pois) + 1]] <- out
 #     names(out.pois)[length(out.pois)] <- paste(s, k, i, sep="_")
@@ -165,7 +170,7 @@ for(s in nSim) {
         return(unlist(out))
       }
       
-      out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+      out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                            nRep = nRep, parallel = T, exportGlobal = T)
       out.bin[[length(out.bin) + 1]] <- out
       names(out.bin)[length(out.bin)] <- paste(s, k, i, sep="_")

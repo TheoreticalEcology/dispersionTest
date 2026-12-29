@@ -4,6 +4,10 @@
 
 library(DHARMa)
 library(here)
+
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1016)
 library(lme4)
 
 
@@ -94,7 +98,7 @@ for(m in ngroups){
         return(unlist(out))
       }
       
-      out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+      out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                            nRep = nRep, parallel = T, exportGlobal = T)
       out.binA[[length(out.binA) + 1]] <- out
       names(out.binA)[length(out.binA)] <- paste(m, k, i, sep="_")
@@ -147,7 +151,7 @@ for(m in ngroups){
 #         return(unlist(out))
 #       }
 #       
-#       out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+#       out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
 #                            nRep=nRep, parallel = T, exportGlobal = T)
 #       out.poisA[[length(out.poisA) + 1]] <- out
 #       names(out.poisA)[length(out.poisA)] <- paste(m, k, i, sep="_")

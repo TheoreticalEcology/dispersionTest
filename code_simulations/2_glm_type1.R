@@ -6,6 +6,10 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1002)
+
 
 ####################
 ##### Binomial #####
@@ -59,7 +63,7 @@ for (i in intercept){
   }
   
   
-  out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
+  out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
                        nRep=10000, parallel = T, exportGlobal = T)
   out.bin[[length(out.bin) + 1]] <- out
 }
@@ -123,7 +127,7 @@ for (i in intercept){
   }
   
   
-  out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
+  out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
                        nRep=10000, parallel = T, exportGlobal = T)
   out.pois[[length(out.pois) + 1]] <- out
 }

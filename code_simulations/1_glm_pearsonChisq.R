@@ -6,6 +6,9 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 
+# reproducible parallel simulations (seeded per call from set.seed(k) below)
+source(here("functions_others", "runBenchmarksSeeded.R"))
+
 ####################
 ##### Binomial #####
 ####################
@@ -57,7 +60,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
       return(unlist(out))
     }
     
-    out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
                          nRep=1000, parallel = T, exportGlobal = TRUE)
     #simulations
     stats <- as.data.frame(apply(as.data.frame(out$simulations), 2, unlist))
@@ -78,6 +81,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
 save(final.res.bin, final.sims.bin, file = here("data", "1_glmBin_pearsonChisq.Rdata"))
 
 rm(list=ls())
+source(here("functions_others", "runBenchmarksSeeded.R"))
 
 
 ###################
@@ -130,7 +134,7 @@ for (k in 1:100) { # MANY SIMULATIONS TO HAVE A PROP OF SIG RESULTS
       return(unlist(out))
     }
     
-    out <- runBenchmarks(calculateStatistics, controlValues = sampleSize,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = sampleSize,
                          nRep=1000, parallel = T, exportGlobal = TRUE)
     #simulations
     stats <- as.data.frame(apply(as.data.frame(out$simulations), 2, unlist))

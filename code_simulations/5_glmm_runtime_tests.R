@@ -19,7 +19,7 @@ theme_set(theme_cowplot())
 
 # tests take a while to run, if you want to use the saved results load the file:
 # load(here("data", "5_glmmm_runtime_test.Rdata"))
-# and ignore lines 67-78
+# and skip the "Parallelize" block and the save() below
 
 
 
@@ -48,8 +48,11 @@ run_sim <- function(i) {
                        data = testData, family = poisson())
   
   # measuring runtime
-  paramP <- system.time(testDispersion(simulateResiduals(fittedModel),
-                                       plot = FALSE, type = "PearsonChisq"))[3]
+  # the Pearson chi2 test uses only the fitted model, no simulated residuals.
+  # One call takes < 1 ms, below the resolution of system.time(), so we time
+  # 100 calls and divide by 100.
+  paramP <- system.time(for (r in 1:100)
+    testDispersion(fittedModel, plot = FALSE, type = "PearsonChisq"))[3] / 100
   
   nonparamP <- system.time(testDispersion(simulateResiduals(fittedModel,
                                                             refit = TRUE),
@@ -65,6 +68,7 @@ run_sim <- function(i) {
 
 # Parallelize: cluster 
 cl <- makeCluster(nCores)
+clusterSetRNGStream(cl, 1) # set.seed() above does not reach the workers
 clusterEvalQ(cl, {
   library(lme4)
   library(DHARMa)
@@ -89,8 +93,9 @@ save(times, file=here("data", "5_glmmm_runtime_test.Rdata"))
 
 
 # stats
-times %>% group_by(test) %>% summarise(mean = mean(time_s)) 
-2790/0.07
+times %>% group_by(test) %>% summarise(mean = mean(time_s))
+(med <- times %>% group_by(test) %>%
+    summarise(median = median(time_s), max = max(time_s)))
 
 # plot runtime
 times %>%
@@ -99,8 +104,10 @@ times %>%
   geom_hline(yintercept = c(0.1,1,10), col="gray", linetype="dashed")+
   ggbeeswarm::geom_quasirandom() +
   stat_summary( geom = "crossbar", fun=median, col="red", ) +
-  annotate("text", x=c(0.55, 1.55, 2.55), y=c(0.075, 0.08, 32),
-           label=c(0.066, 0.072, 27.9), col="red")+
+  # median labels computed from the data (were hard-coded before)
+  # median labels (seconds) placed above each group
+  annotate("text", x=1:3, y=med$max * 2,
+           label=paste("median =", signif(med$median, 2), "s"), col="red")+
   xlab("Dispersion test") +
   ylab("Runtime (seconds)")+
   theme(panel.background = element_rect(color="black"))

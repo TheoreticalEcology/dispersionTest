@@ -6,6 +6,10 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1007)
+
 # parameters
 overdispersion <- seq(0, 1, 0.10)
 sampleSize = 500
@@ -58,7 +62,7 @@ for (k in ntrials){
     return(unlist(out))
   }
   
-  out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+  out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                        nRep=nRep, parallel = T, exportGlobal = T)
  trial.bin[[length(trial.bin) + 1]] <- out
   

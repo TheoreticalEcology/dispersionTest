@@ -5,6 +5,10 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1014)
 library(lme4)
 
 
@@ -77,7 +81,7 @@ for(m in ngroups){
         return(unlist(out))
       }
       
-      out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+      out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                            nRep=nRep, parallel = T, exportGlobal = T)
       out.pois[[length(out.pois) + 1]] <- out
       names(out.pois)[length(out.pois)] <- paste(m, k, i, sep="_")

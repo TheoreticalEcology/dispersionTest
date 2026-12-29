@@ -6,6 +6,10 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1005)
+
 # createData_ud(): DHARMa::createData() extended with the arguments
 #   underdispersion = u in [0,1)  -> target Var(y|eta) ~ (1 - u) * nominal variance
 #   underdispersionModel          -> "CMP" (Poisson) or "CMB" (binomial)
@@ -85,8 +89,8 @@ for (k in sampleSize){
       return(unlist(out))
     }
 
-    out <- runBenchmarks(calculateStatistics, controlValues = underdispersion,
-                         nRep = 1000, parallel = , exportGlobal = T)
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = underdispersion,
+                         nRep = 1000, parallel = T, exportGlobal = T)
     out.bin[[length(out.bin) + 1]] <- out
   }
 }
@@ -163,7 +167,7 @@ save(out.bin, sampleSize, intercept, underdispersion,
 #       return(unlist(out))
 #     }
 # 
-#     out <- runBenchmarks(calculateStatistics, controlValues = underdispersion,
+#     out <- runBenchmarksSeeded(calculateStatistics, controlValues = underdispersion,
 #                          nRep = 1000, parallel = T, exportGlobal = T)
 #     out.pois[[length(out.pois) + 1]] <- out
 #   }

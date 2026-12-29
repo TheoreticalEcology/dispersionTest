@@ -6,6 +6,10 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1003)
+
 ####################
 ##### Binomial #####
 ####################
@@ -63,7 +67,7 @@ for (k in sampleSize){
       return(unlist(out))
     }
     
-    out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                          nRep=1000, parallel = T, exportGlobal = T)
     out.bin[[length(out.bin) + 1]] <- out
   }
@@ -132,7 +136,7 @@ for (k in sampleSize){
       return(unlist(out))
     }
     
-    out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                          nRep=1000, parallel = T, exportGlobal = T)
     out.pois[[length(out.pois) + 1]] <- out
   }

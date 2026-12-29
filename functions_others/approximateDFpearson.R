@@ -8,7 +8,9 @@
 
 approximateDFpearson <- function(model, data, type=c("naive", "KR", "KR2", "sat"),
                               alternative=c("two.sided", "greater", "less")){
-  
+  type <- match.arg(type)               # default: "naive"
+  alternative <- match.arg(alternative) # default: "two.sided"
+
   if(class(model)[1] != "glmerMod") stop("model is not a glmerMod from lme4")
   if(model@resp$family$family != "poisson") stop("model is not a Poisson")
   

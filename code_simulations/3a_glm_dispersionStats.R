@@ -6,6 +6,10 @@ library(DHARMa)
 library(tidyverse)
 library(here)
 
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1006)
+
 # parameters
 overdispersion <- seq(0, 1, 0.10)
 sampleSize = 500
@@ -17,8 +21,7 @@ nRep = 1000
 ##### Binomial #####
 #################-##
 
-#slope.bin <- list() first sim
-#load(here("data","3a_glmBin_dispersionStat.Rdata")) # slope.bin
+slope.bin <- list() # to resume a partial run: load(here("data","3a_glmBin_dispersionStat.Rdata"))
 
 for (k in slope){
 
@@ -57,7 +60,7 @@ for (k in slope){
       return(unlist(out))
     }
 
-    out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                          nRep=nRep, parallel = T, exportGlobal = T)
     slope.bin[[length(slope.bin) + 1]] <- out
 
@@ -73,8 +76,7 @@ for (k in slope){
 ################-##
 
 
-#slope.pois <- list() #first round
-#load(here("data","3a_glmPois_dispersionStat.Rdata"))
+slope.pois <- list() # to resume a partial run: load(here("data","3a_glmPois_dispersionStat.Rdata"))
 
 
 for (k in slope){
@@ -113,7 +115,7 @@ for (k in slope){
       return(unlist(out))
     }
 
-    out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+    out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                          nRep=nRep, parallel = T, exportGlobal = T)
     slope.pois[[length(slope.pois) + 1]] <- out
 

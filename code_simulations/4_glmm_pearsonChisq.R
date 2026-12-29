@@ -5,6 +5,10 @@
 library(DHARMa)
 library(tidyverse)
 library(here)
+
+# reproducible parallel simulations: one seed for the whole script
+source(here("functions_others", "runBenchmarksSeeded.R"))
+set.seed(1008)
 library(lme4)
 
 
@@ -45,14 +49,14 @@ for(m in ngroups){
                                       alternative = "two.sided",
                                      type="PearsonChisq")$p.value
     out$PearG.p.val <- testDispersion(fittedModel, plot = F, 
-                                      alternative = "great",
+                                      alternative = "greater",
                                       type="PearsonChisq")$p.value
     out$Pear.stat <- testDispersion(fittedModel, plot = F, 
                                     type="PearsonChisq")$statistic
     return(unlist(out))
   }
   
-  out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+  out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                        nRep = nRep, parallel = T, exportGlobal = T)
   out.bin[[length(out.bin) + 1]] <- out
   names(out.bin)[length(out.bin)] <- m
@@ -88,14 +92,14 @@ for(m in ngroups){
                                       alternative = "two.sided",
                                       type="PearsonChisq")$p.value
     out$PearG.p.val <- testDispersion(fittedModel, plot = F, 
-                                      alternative = "great",
+                                      alternative = "greater",
                                       type="PearsonChisq")$p.value
     out$Pear.stat <- testDispersion(fittedModel, plot = F, 
                                     type="PearsonChisq")$statistic
     return(unlist(out))
   }
   
-  out <- runBenchmarks(calculateStatistics, controlValues = overdispersion,
+  out <- runBenchmarksSeeded(calculateStatistics, controlValues = overdispersion,
                        nRep = nRep, parallel = T, exportGlobal = T)
   out.pois[[length(out.pois) + 1]] <- out
   names(out.pois)[length(out.pois)] <-m
