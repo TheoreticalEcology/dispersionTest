@@ -100,7 +100,8 @@ arr() {
 }
 #   script             queue   scenarios  cores  MB/proc.  walltime
 arr 5_glmm_power_bin   hartig  1-60       8      $MB_SMALL 96:00:00
-arr 5_glmm_power_pois  serial  1-55       8      $MB_SMALL 96:00:00
+# longer jobs in serial must use full nodes with 24 cores
+arr 5_glmm_power_pois  serial  1-55       24     $MB_SMALL 48:00:00
 
 # results: start only when all simulations submitted above finished without error
 case "$SELECTED" in *" results "*|*" all "*)

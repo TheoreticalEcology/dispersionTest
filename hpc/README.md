@@ -65,7 +65,7 @@ liar
 
 In December 2026, `hartig` had 11 nodes with 24 cores and 126 GB each (264 cores). `PPN` in `submit.sh` (cores per job, now 24) must not be larger than the cores of one node: all workers of a job have to be on the same node, so more than one node per job does not help.
 
-The jobs in `hartig` together ask for 676 cores, more than the queue has: 60 scenarios of `5_glmm_power_bin` with 8 cores (480 cores) and the other scripts (196 cores). The 55 scenarios of `5_glmm_power_pois` (440 cores) go to the public queue `serial` (at most 168 h per job), which also has other nodes. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue. The nodes are shared with the queues `serial` and `common`, so jobs may also wait for jobs of other groups: `pbstop` shows all jobs on the nodes (`qstat` shows only your own). To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
+The jobs in `hartig` together ask for 676 cores, more than the queue has: 60 scenarios of `5_glmm_power_bin` with 8 cores (480 cores) and the other scripts (196 cores). The 55 scenarios of `5_glmm_power_pois` go to the public queue `serial` (at most 168 h per job), which also has other nodes. There, longer jobs must use full nodes, so each scenario gets 24 cores. This is not a problem: submit `all`, and the jobs that do not fit wait until others finish. They would fill the whole queue. The nodes are shared with the queues `serial` and `common`, so jobs may also wait for jobs of other groups: `pbstop` shows all jobs on the nodes (`qstat` shows only your own). To use less, submit a few scripts at a time instead of `all`, and `results` at the end.
 
 ## 2. Submit
 
@@ -129,7 +129,7 @@ Queue `hartig` (`qparams`): at most 672 h per job, and 144 jobs per user in the 
 
 | Scripts | Core hours (approx.) | Hours per job |
 |---|---|---|
-| `5_glmm_power_*` | 60 - 250 per scenario, 17000 in total | 8 - 33 (8 cores) |
+| `5_glmm_power_*` | 60 - 250 per scenario, 17000 in total | 8 - 33 (8 cores, binomial), 3 - 11 (24 cores, Poisson) |
 | `3_glm_power` | 700 | 30 (24 cores) |
 | `2_glm_type1` | 500 | 20 (24 cores) |
 | `3c`, `3d`, `8` | 100 - 300 each | 5 - 12 (24 cores) |
