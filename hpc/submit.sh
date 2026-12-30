@@ -81,7 +81,7 @@ case "$SELECTED" in *" pilot "*)
 #   script                            cores  MB/proc.  walltime
 sim 1_glm_pearsonChisq                4      $MB_LARGE  72:00:00
 sim 2_glm_type1                       $PPN   $MB_LARGE  72:00:00
-sim 3_glm_power                       $PPN   $MB_LARGE  96:00:00
+QUEUE=serial sim 3_glm_power          $PPN   $MB_LARGE  60:00:00   # starts earlier there
 sim 3a_glm_dispersionStats            $PPN   $MB_SMALL  48:00:00
 sim 3b_glmBin_ntrials                 8      $MB_SMALL  48:00:00
 sim 3c_glm_power_NB_betabin           $PPN   $MB_SMALL  48:00:00

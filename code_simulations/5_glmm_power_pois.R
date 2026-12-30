@@ -102,10 +102,12 @@ for (s in tasks) {
     out$dhaCO.stat  <- test$statistic
 
     # DHARMa refit conditional
-    out$refCO.time <- system.time({
+    # NA if no simulated dataset can be refitted (e.g. hardly any observation is not zero)
+    test <- list(p.value = NA, statistic = c(dispersion = NA))
+    out$refCO.time <- system.time(try({
       res <- simulateResiduals(fittedModel, seed = FALSE, refit=T, simulateREs = "conditional")
       test <- testDispersion(res, type = "DHARMa", plot = F)
-    })[["elapsed"]]
+    }))[["elapsed"]]
     out$refCO.p.val <- test$p.value
     out$refCO.stat  <- test$statistic
 
